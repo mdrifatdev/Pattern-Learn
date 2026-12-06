@@ -40,8 +40,8 @@ void main() {
   });
 
   group('measurementHints', () {
-    test('১২টি মাপের নির্দেশনা আছে, সব বাংলায়, খালি নয়', () {
-      expect(measurementHints.length, 12);
+    test('১৫টি মাপের নির্দেশনা আছে, সব বাংলায়, খালি নয়', () {
+      expect(measurementHints.length, 15);
       for (final key in [
         'chest',
         'waist',
@@ -55,6 +55,9 @@ void main() {
         'backLength',
         'frontLength',
         'wrist',
+        'inseam',
+        'outseam',
+        'kurtaLength',
       ]) {
         expect(measurementHints[key], isNotNull, reason: 'hint নেই: $key');
         expect(measurementHints[key]!.trim(), isNotEmpty);

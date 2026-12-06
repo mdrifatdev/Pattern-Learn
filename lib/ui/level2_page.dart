@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/lessons.dart';
+import 'diagrams.dart';
 import 'lesson_widgets.dart';
 import 'measurement_form.dart';
 import 'quiz_widget.dart';
@@ -26,6 +27,14 @@ class Level2Page extends StatelessWidget {
         ),
         for (final section in level2Sections)
           LessonSectionView(heading: section.heading, body: section.body),
+        const SectionHeading('শরীরের ছবি — মাপ কোথায় নেবেন'),
+        const Text(
+          'ছবিতে দেখুন প্রতিটি মাপ শরীরের কোথায় নিতে হয় — নীল রেখাগুলো '
+          'মাপের জায়গা দেখায়।',
+          style: TextStyle(fontSize: 15),
+        ),
+        const SizedBox(height: 12),
+        const BodyDiagram(),
         const SectionHeading('১২টি মাপ — কীভাবে নেবেন'),
         ...level2Measurements.asMap().entries.map((entry) {
           final index = entry.key;

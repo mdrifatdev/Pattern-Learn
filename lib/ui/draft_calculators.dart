@@ -2,13 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../core/bodice.dart';
+import '../core/consumption.dart';
+import '../core/kurta.dart';
 import '../core/measurements.dart';
 import '../core/share_text.dart';
 import '../core/sleeve.dart';
+import '../core/trouser.dart';
 import '../data/lessons.dart';
 import 'bodice_painter.dart';
+import 'diagrams.dart';
 import 'lesson_widgets.dart';
 import 'measurement_form.dart';
+import 'save_pattern_button.dart';
 
 /// বডিস ব্লক ক্যালকুলেটর — লেভেল ৩ আর ক্যালকুলেটর ট্যাব দুই জায়গাতেই
 /// ব্যবহৃত হয়। মাপ বদলালে [calculateBodice] দিয়ে লাইভ হিসাব করে।
@@ -173,6 +178,7 @@ class _BodiceCalculatorSectionState extends State<BodiceCalculatorSection> {
             BodiceDrawing(
               draft: _draft!,
               backLength: _input!.backLength,
+              showNumbers: widget.showSteps,
             ),
             const SizedBox(height: 4),
             const Text(
@@ -199,6 +205,21 @@ class _BodiceCalculatorSectionState extends State<BodiceCalculatorSection> {
                 icon: const Icon(Icons.share_outlined),
                 label: const Text('ড্রাফট শেয়ার করি'),
               ),
+            ),
+            const SizedBox(height: 8),
+            SavePatternButton(
+              garment: 'বডিস ব্লক',
+              measurements: {
+                'chest': _input!.chest,
+                'waist': _input!.waist,
+                'hip': _input!.hip,
+                'backLength': _input!.backLength,
+              },
+              summary:
+                  'বুক ${fmt(_input!.chest)}", কোমর ${fmt(_input!.waist)}", '
+                  'নিতম্ব ${fmt(_input!.hip)}", পেছনের দৈর্ঘ্য '
+                  '${fmt(_input!.backLength)}" — অর্ধ-বুক '
+                  '${fmt(_draft!.halfBust)}"।',
             ),
           ],
         ],
@@ -388,6 +409,17 @@ class _SleeveCalculatorSectionState extends State<SleeveCalculatorSection> {
         ),
         if (_draft != null) ...[
           const SizedBox(height: 8),
+          SleeveDrawing(
+            draft: _draft!,
+            sleeveLength: double.parse(_lengthController.text.trim()),
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'ছবিতে: ক্যাপের বাঁক (ওপরে), হাতার প্রস্থ আর কাফ (নিচে)। '
+            'নম্বরগুলো: ১ ক্যাপের উচ্চতা, ২ হাতার প্রস্থ, ৩ বাইসেপ, ৪ কাফ।',
+            style: TextStyle(fontSize: 13),
+          ),
+          const SizedBox(height: 8),
           ResultRow(
             label: 'ক্যাপের উচ্চতা (Cap Height) — আর্মহোলের পরিধি ÷ ৪',
             value: '${fmt(_draft!.capHeight)}"',
@@ -403,6 +435,718 @@ class _SleeveCalculatorSectionState extends State<SleeveCalculatorSection> {
           ResultRow(
             label: 'কাফের প্রস্থ (Cuff Width) — হাতার প্রস্থ − ৪ (কমপক্ষে ৫")',
             value: '${fmt(_draft!.cuffWidth)}"',
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// ট্রাউজার ক্যালকুলেটর — লেভেল ৫ আর ক্যালকুলেটর ট্যাব দুই জায়গাতেই
+/// ব্যবহৃত হয়। [calculateTrouser] দিয়ে লাইভ হিসাব করে।
+class TrouserCalculatorSection extends StatefulWidget {
+  const TrouserCalculatorSection({super.key});
+
+  @override
+  State<TrouserCalculatorSection> createState() =>
+      _TrouserCalculatorSectionState();
+}
+
+class _TrouserCalculatorSectionState extends State<TrouserCalculatorSection> {
+  static const _defaults = <String, double>{
+    'waist': 32,
+    'hip': 38,
+    'inseam': 30,
+    'outseam': 40,
+  };
+
+  static const _fields = ['waist', 'hip', 'inseam', 'outseam'];
+
+  final Map<String, TextEditingController> _controllers = {};
+  final Map<String, String?> _errors = {};
+  TrouserDraft? _draft;
+  TrouserInput? _input;
+
+  @override
+  void initState() {
+    super.initState();
+    for (final key in _fields) {
+      _controllers[key] = TextEditingController(
+        text: fmt(_defaults[key]!),
+      );
+    }
+    _recompute();
+  }
+
+  @override
+  void dispose() {
+    for (final c in _controllers.values) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  double? _parse(String key) {
+    final value = double.tryParse(_controllers[key]!.text.trim());
+    if (value == null) {
+      _errors[key] = '${measurementNamesBn[key]}-এর মাপ সংখ্যায় লিখুন।';
+      return null;
+    }
+    final error = validateMeasurement(key, value);
+    _errors[key] = error;
+    return error == null ? value : null;
+  }
+
+  void _recompute() {
+    final values = <String, double>{};
+    var ok = true;
+    for (final key in _fields) {
+      final value = _parse(key);
+      if (value == null) {
+        ok = false;
+      } else {
+        values[key] = value;
+      }
+    }
+    setState(() {
+      if (!ok) {
+        _draft = null;
+        _input = null;
+        return;
+      }
+      _input = TrouserInput(
+        waist: values['waist']!,
+        hip: values['hip']!,
+        inseam: values['inseam']!,
+        outseam: values['outseam']!,
+      );
+      try {
+        _draft = calculateTrouser(_input!);
+      } on ArgumentError catch (e) {
+        _errors['outseam'] = e.message;
+        _draft = null;
+        _input = null;
+      }
+    });
+  }
+
+  Future<void> _share() async {
+    if (_draft == null || _input == null) return;
+    await SharePlus.instance.share(
+      ShareParams(text: buildTrouserShareText(_draft!, _input!)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final key in _fields)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: InchField(
+              label: measurementNamesBn[key] ?? key,
+              controller: _controllers[key]!,
+              errorText: _errors[key],
+              hintText: measurementHints[key],
+              onChanged: (_) => _recompute(),
+            ),
+          ),
+        if (_draft == null)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 8),
+            child: Text(
+              'মাপগুলো ঠিক করে দিন — আউটসিম ইনসিমের চেয়ে বড় হতে হবে।',
+              style: TextStyle(color: Colors.red),
+            ),
+          ),
+        if (_draft != null) ...[
+          const SizedBox(height: 8),
+          TrouserDrawing(draft: _draft!, outseam: _input!.outseam),
+          const SizedBox(height: 4),
+          const Text(
+            'ছবিতে: কালো রেখা সামনের পায়ের আকৃতি, নীল ড্যাশ রেখা নিতম্ব ও '
+            'হাঁটুর রেখা। নম্বরগুলো ধাপের সঙ্গে মিলিয়ে দেখুন।',
+            style: TextStyle(fontSize: 13),
+          ),
+          const SectionHeading('ড্রাফটের ধাপগুলো'),
+          ..._steps(_draft!),
+          const SizedBox(height: 8),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: _share,
+              icon: const Icon(Icons.share_outlined),
+              label: const Text('ড্রাফট শেয়ার করি'),
+            ),
+          ),
+          const SizedBox(height: 8),
+          SavePatternButton(
+            garment: 'প্যান্ট',
+            measurements: {
+              'waist': _input!.waist,
+              'hip': _input!.hip,
+              'inseam': _input!.inseam,
+              'outseam': _input!.outseam,
+            },
+            summary:
+                'কোমর ${fmt(_input!.waist)}", নিতম্ব ${fmt(_input!.hip)}", '
+                'ইনসিম ${fmt(_input!.inseam)}", আউটসিম '
+                '${fmt(_input!.outseam)}" — সামনের রাইজ '
+                '${fmt(_draft!.frontRise)}", পেছনের রাইজ '
+                '${fmt(_draft!.backRise)}"।',
+          ),
+        ],
+      ],
+    );
+  }
+
+  List<Widget> _steps(TrouserDraft d) {
+    final rows = [
+      ('সামনের নিতম্বের প্রস্থ বের করি', 'নিতম্ব ÷ ৪ + ০.৫"', '${fmt(d.frontHipWidth)}"'),
+      ('পেছনের নিতম্বের প্রস্থ বের করি', 'নিতম্ব ÷ ৪ + ১"', '${fmt(d.backHipWidth)}"'),
+      ('সামনের কোমরের প্রস্থ বের করি', 'কোমর ÷ ৪ + ০.৫"', '${fmt(d.frontWaistWidth)}"'),
+      ('পেছনের কোমরের প্রস্থ বের করি', 'কোমর ÷ ৪ + ১"', '${fmt(d.backWaistWidth)}"'),
+      ('সামনের রাইজ বের করি', 'নিতম্ব ÷ ৪ + ১"', '${fmt(d.frontRise)}"'),
+      ('পেছনের রাইজ বের করি', 'সামনের রাইজ + ২"', '${fmt(d.backRise)}"'),
+      ('সামনের ফর্ক বের করি', 'নিতম্ব ÷ ১২', '${fmt(d.frontFork)}"'),
+      ('পেছনের ফর্ক বের করি', 'নিতম্ব ÷ ৬', '${fmt(d.backFork)}"'),
+      ('সামনের হাঁটুর প্রস্থ বের করি', 'নিতম্ব ÷ ৮', '${fmt(d.frontKneeWidth)}"'),
+      ('পেছনের হাঁটুর প্রস্থ বের করি', 'নিতম্ব ÷ ৮ + ০.৫"', '${fmt(d.backKneeWidth)}"'),
+      ('সামনের পায়ের তলার প্রস্থ বের করি', 'নিতম্ব ÷ ৮ − ০.২৫"', '${fmt(d.frontBottomWidth)}"'),
+      ('পেছনের পায়ের তলার প্রস্থ বের করি', 'নিতম্ব ÷ ৮ + ০.২৫"', '${fmt(d.backBottomWidth)}"'),
+      ('কোমর থেকে হাঁটুর দূরত্ব বের করি', 'সামনের রাইজ + ইনসিম ÷ ২', '${fmt(d.kneeFromWaist)}"'),
+    ];
+    return [
+      for (var k = 0; k < rows.length; k++)
+        StepRow(
+          number: k + 1,
+          step: rows[k].$1,
+          formula: rows[k].$2,
+          result: rows[k].$3,
+        ),
+    ];
+  }
+}
+
+/// কুর্তা ক্যালকুলেটর — লেভেল ৬ আর ক্যালকুলেটর ট্যাব দুই জায়গাতেই
+/// ব্যবহৃত হয়। [calculateKurta] দিয়ে লাইভ হিসাব করে।
+class KurtaCalculatorSection extends StatefulWidget {
+  const KurtaCalculatorSection({super.key});
+
+  @override
+  State<KurtaCalculatorSection> createState() =>
+      _KurtaCalculatorSectionState();
+}
+
+class _KurtaCalculatorSectionState extends State<KurtaCalculatorSection> {
+  final TextEditingController _chestController =
+      TextEditingController(text: '38');
+  final TextEditingController _waistController =
+      TextEditingController(text: '30');
+  final TextEditingController _hipController =
+      TextEditingController(text: '40');
+  final TextEditingController _lengthController =
+      TextEditingController(text: '42');
+  final TextEditingController _neckController =
+      TextEditingController(text: '15');
+  KurtaDraft? _draft;
+  KurtaInput? _input;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _recompute();
+  }
+
+  @override
+  void dispose() {
+    _chestController.dispose();
+    _waistController.dispose();
+    _hipController.dispose();
+    _lengthController.dispose();
+    _neckController.dispose();
+    super.dispose();
+  }
+
+  void _recompute() {
+    final chest = double.tryParse(_chestController.text.trim());
+    final waist = double.tryParse(_waistController.text.trim());
+    final hip = double.tryParse(_hipController.text.trim());
+    final length = double.tryParse(_lengthController.text.trim());
+    final neck = double.tryParse(_neckController.text.trim());
+    setState(() {
+      if (chest == null || waist == null || hip == null || length == null || neck == null) {
+        _error = 'সব মাপ সংখ্যায় লিখুন।';
+        _draft = null;
+        _input = null;
+        return;
+      }
+      final checks = {
+        'chest': chest,
+        'waist': waist,
+        'hip': hip,
+        'kurtaLength': length,
+        'neck': neck,
+      };
+      for (final entry in checks.entries) {
+        final error = validateMeasurement(entry.key, entry.value);
+        if (error != null) {
+          _error = error;
+          _draft = null;
+          _input = null;
+          return;
+        }
+      }
+      _error = null;
+      _input = KurtaInput(
+        chest: chest,
+        waist: waist,
+        hip: hip,
+        length: length,
+        neck: neck,
+      );
+      _draft = calculateKurta(_input!);
+    });
+  }
+
+  Future<void> _share() async {
+    if (_draft == null || _input == null) return;
+    await SharePlus.instance.share(
+      ShareParams(text: buildKurtaShareText(_draft!, _input!)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        InchField(
+          label: 'বুক (Chest)',
+          controller: _chestController,
+          onChanged: (_) => _recompute(),
+        ),
+        const SizedBox(height: 12),
+        InchField(
+          label: 'কোমর (Waist)',
+          controller: _waistController,
+          onChanged: (_) => _recompute(),
+        ),
+        const SizedBox(height: 12),
+        InchField(
+          label: 'নিতম্ব (Hip)',
+          controller: _hipController,
+          onChanged: (_) => _recompute(),
+        ),
+        const SizedBox(height: 12),
+        InchField(
+          label: 'কুর্তার দৈর্ঘ্য (Kurta Length)',
+          controller: _lengthController,
+          onChanged: (_) => _recompute(),
+        ),
+        const SizedBox(height: 12),
+        InchField(
+          label: 'গলা (Neck)',
+          controller: _neckController,
+          onChanged: (_) => _recompute(),
+        ),
+        if (_error != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(_error!, style: const TextStyle(color: Colors.red)),
+          ),
+        if (_draft != null) ...[
+          const SizedBox(height: 8),
+          ResultRow(
+            label: 'অর্ধ-বুক (Half Chest) — বুক ÷ ২ + ২.৫"',
+            value: '${fmt(_draft!.halfChest)}"',
+          ),
+          ResultRow(
+            label: 'অর্ধ-কোমর (Half Waist) — কোমর ÷ ২ + ১.৫"',
+            value: '${fmt(_draft!.halfWaist)}"',
+          ),
+          ResultRow(
+            label: 'অর্ধ-নিতম্ব (Half Hip) — নিতম্ব ÷ ২ + ২.৫"',
+            value: '${fmt(_draft!.halfHip)}"',
+          ),
+          ResultRow(
+            label: 'গলার প্রস্থ (Neck Width) — গলা ÷ ৬',
+            value: '${fmt(_draft!.neckWidth)}"',
+          ),
+          ResultRow(
+            label: 'সামনের গলার গভীরতা — গলা ÷ ৬ + ১.৫"',
+            value: '${fmt(_draft!.frontNeckDepth)}"',
+          ),
+          ResultRow(
+            label: 'পেছনের গলার গভীরতা (Back Neck Depth)',
+            value: '${fmt(_draft!.backNeckDepth)}"',
+          ),
+          ResultRow(
+            label: 'পাশের চেরা (Side Slit)',
+            value: '${fmt(_draft!.sideSlit)}"',
+          ),
+          ResultRow(
+            label: 'প্ল্যাকেটের দৈর্ঘ্য (Placket Length)',
+            value: '${fmt(_draft!.placketLength)}"',
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: _share,
+              icon: const Icon(Icons.share_outlined),
+              label: const Text('ড্রাফট শেয়ার করি'),
+            ),
+          ),
+          const SizedBox(height: 8),
+          SavePatternButton(
+            garment: 'কুর্তা',
+            measurements: {
+              'chest': _input!.chest,
+              'waist': _input!.waist,
+              'hip': _input!.hip,
+              'kurtaLength': _input!.length,
+            },
+            summary:
+                'বুক ${fmt(_input!.chest)}", কোমর ${fmt(_input!.waist)}", '
+                'নিতম্ব ${fmt(_input!.hip)}", দৈর্ঘ্য '
+                '${fmt(_input!.length)}" — অর্ধ-বুক '
+                '${fmt(_draft!.halfChest)}"।',
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// জ্যাকেট ক্যালকুলেটর — লেভেল ৬ আর ক্যালকুলেটর ট্যাব দুই জায়গাতেই
+/// ব্যবহৃত হয়। [calculateJacket] দিয়ে লাইভ হিসাব করে।
+class JacketCalculatorSection extends StatefulWidget {
+  const JacketCalculatorSection({super.key});
+
+  @override
+  State<JacketCalculatorSection> createState() =>
+      _JacketCalculatorSectionState();
+}
+
+class _JacketCalculatorSectionState extends State<JacketCalculatorSection> {
+  final TextEditingController _chestController =
+      TextEditingController(text: '38');
+  final TextEditingController _waistController =
+      TextEditingController(text: '30');
+  final TextEditingController _lengthController =
+      TextEditingController(text: '28');
+  final TextEditingController _neckController =
+      TextEditingController(text: '15');
+  JacketDraft? _draft;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _recompute();
+  }
+
+  @override
+  void dispose() {
+    _chestController.dispose();
+    _waistController.dispose();
+    _lengthController.dispose();
+    _neckController.dispose();
+    super.dispose();
+  }
+
+  void _recompute() {
+    final chest = double.tryParse(_chestController.text.trim());
+    final waist = double.tryParse(_waistController.text.trim());
+    final length = double.tryParse(_lengthController.text.trim());
+    final neck = double.tryParse(_neckController.text.trim());
+    setState(() {
+      if (chest == null || waist == null || length == null || neck == null) {
+        _error = 'সব মাপ সংখ্যায় লিখুন।';
+        _draft = null;
+        return;
+      }
+      for (final entry in {
+        'chest': chest,
+        'waist': waist,
+        'bodyLength': length,
+        'neck': neck,
+      }.entries) {
+        final error = validateMeasurement(entry.key, entry.value);
+        if (error != null) {
+          _error = error;
+          _draft = null;
+          return;
+        }
+      }
+      _error = null;
+      _draft = calculateJacket(
+        JacketInput(chest: chest, waist: waist, length: length, neck: neck),
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        InchField(
+          label: 'বুক (Chest)',
+          controller: _chestController,
+          onChanged: (_) => _recompute(),
+        ),
+        const SizedBox(height: 12),
+        InchField(
+          label: 'কোমর (Waist)',
+          controller: _waistController,
+          onChanged: (_) => _recompute(),
+        ),
+        const SizedBox(height: 12),
+        InchField(
+          label: 'জ্যাকেটের দৈর্ঘ্য (Jacket Length)',
+          controller: _lengthController,
+          onChanged: (_) => _recompute(),
+        ),
+        const SizedBox(height: 12),
+        InchField(
+          label: 'গলা (Neck)',
+          controller: _neckController,
+          onChanged: (_) => _recompute(),
+        ),
+        if (_error != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(_error!, style: const TextStyle(color: Colors.red)),
+          ),
+        if (_draft != null) ...[
+          const SizedBox(height: 8),
+          ResultRow(
+            label: 'অর্ধ-বুক (Half Chest) — বুক ÷ ২ + ৩"',
+            value: '${fmt(_draft!.halfChest)}"',
+          ),
+          ResultRow(
+            label: 'অর্�ধ-কোমর (Half Waist) — কোমর ÷ ২ + ২"',
+            value: '${fmt(_draft!.halfWaist)}"',
+          ),
+          ResultRow(
+            label: 'গলার প্রস্থ (Neck Width) — গলা ÷ ৬',
+            value: '${fmt(_draft!.neckWidth)}"',
+          ),
+          ResultRow(
+            label: 'ল্যাপেলের প্রস্থ (Lapel Width)',
+            value: '${fmt(_draft!.lapelWidth)}"',
+          ),
+          ResultRow(
+            label: 'শোল্ডার প্যাড (Shoulder Pad)',
+            value: '${fmt(_draft!.shoulderPad)}"',
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// কাপড়ের খরচের ক্যালকুলেটর — পোশাক বেছে নিলে সেই অনুযায়ী মাপ চায়,
+/// ক্ষেত্রফল পদ্ধতিতে কাপড়ের খরচ (মিটার ও গজ) বের করে।
+class ConsumptionCalculatorSection extends StatefulWidget {
+  const ConsumptionCalculatorSection({super.key});
+
+  @override
+  State<ConsumptionCalculatorSection> createState() =>
+      _ConsumptionCalculatorSectionState();
+}
+
+class _ConsumptionCalculatorSectionState
+    extends State<ConsumptionCalculatorSection> {
+  String _garment = 'শার্ট';
+  final TextEditingController _lengthController =
+      TextEditingController(text: '28');
+  final TextEditingController _widthController =
+      TextEditingController(text: '21');
+  final TextEditingController _sleeveLengthController =
+      TextEditingController(text: '24');
+  final TextEditingController _sleeveWidthController =
+      TextEditingController(text: '10');
+  final TextEditingController _fabricWidthController =
+      TextEditingController(text: '44');
+  ConsumptionResult? _result;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _recompute();
+  }
+
+  @override
+  void dispose() {
+    _lengthController.dispose();
+    _widthController.dispose();
+    _sleeveLengthController.dispose();
+    _sleeveWidthController.dispose();
+    _fabricWidthController.dispose();
+    super.dispose();
+  }
+
+  void _recompute() {
+    final length = double.tryParse(_lengthController.text.trim());
+    final width = double.tryParse(_widthController.text.trim());
+    final sleeveLength = double.tryParse(_sleeveLengthController.text.trim());
+    final sleeveWidth = double.tryParse(_sleeveWidthController.text.trim());
+    final fabricWidth = double.tryParse(_fabricWidthController.text.trim());
+    setState(() {
+      if (length == null ||
+          width == null ||
+          sleeveLength == null ||
+          sleeveWidth == null ||
+          fabricWidth == null) {
+        _error = 'সব মাপ সংখ্যায় লিখুন।';
+        _result = null;
+        return;
+      }
+      if (length <= 0 ||
+          width <= 0 ||
+          sleeveLength <= 0 ||
+          sleeveWidth <= 0 ||
+          fabricWidth <= 0) {
+        _error = 'সব মাপ ০-এর বেশি হতে হবে।';
+        _result = null;
+        return;
+      }
+      _error = null;
+      double area;
+      if (_garment == 'প্যান্ট') {
+        // প্যান্টে: দৈর্ঘ্য = আউটসিম, প্রস্থ = সামনের + পেছনের পায়ের প্রস্থ,
+        // হাতার জায়গায় দ্বিতীয় পায়ের প্রস্থ ধরা হয়।
+        area = trouserArea(length, width, sleeveWidth);
+      } else if (_garment == 'কুর্তা') {
+        area = kurtaArea(length, width, sleeveLength, sleeveWidth);
+      } else {
+        area = shirtArea(length, width, sleeveLength, sleeveWidth);
+      }
+      _result = calculateConsumption(area, fabricWidth);
+    });
+  }
+
+  Future<void> _share() async {
+    if (_result == null) return;
+    final fabricWidth = double.tryParse(_fabricWidthController.text.trim()) ?? 44;
+    await SharePlus.instance.share(
+      ShareParams(
+        text: buildConsumptionShareText(_garment, fabricWidth, _result!),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'কোন পোশাকের কাপড়ের খরচ বের করবেন? পোশাক অনুযায়ী নিচের মাপগুলো '
+          'দিন — ক্ষেত্রফল পদ্ধতিতে হিসাব হবে (লে-আউট দক্ষতা ৭৫%, বাড়তি ১০%)।',
+          style: TextStyle(fontSize: 14),
+        ),
+        const SizedBox(height: 12),
+        DropdownButton<String>(
+          value: _garment,
+          items: const [
+            DropdownMenuItem(value: 'শার্ট', child: Text('শার্ট')),
+            DropdownMenuItem(value: 'প্যান্ট', child: Text('প্যান্ট')),
+            DropdownMenuItem(value: 'কুর্তা', child: Text('কুর্তা')),
+          ],
+          onChanged: (value) {
+            if (value == null) return;
+            setState(() {
+              _garment = value;
+              if (value == 'প্যান্ট') {
+                _lengthController.text = '40';
+                _widthController.text = '13.17';
+                _sleeveWidthController.text = '16.83';
+              } else if (value == 'কুর্তা') {
+                _lengthController.text = '42';
+                _widthController.text = '21.5';
+                _sleeveWidthController.text = '10';
+              } else {
+                _lengthController.text = '28';
+                _widthController.text = '21';
+                _sleeveWidthController.text = '10';
+              }
+            });
+            _recompute();
+          },
+        ),
+        const SizedBox(height: 12),
+        InchField(
+          label: _garment == 'প্যান্ট'
+              ? 'আউটসিম (Outseam)'
+              : _garment == 'কুর্তা'
+                  ? 'কুর্তার দৈর্ঘ্য (Kurta Length)'
+                  : 'শরীরের দৈর্ঘ্য (Body Length)',
+          controller: _lengthController,
+          onChanged: (_) => _recompute(),
+        ),
+        const SizedBox(height: 12),
+        InchField(
+          label: _garment == 'প্যান্ট'
+              ? 'সামনের পায়ের প্রস্থ (Front Leg Width)'
+              : 'অর্ধ-বুক (Half Bust / Chest)',
+          controller: _widthController,
+          onChanged: (_) => _recompute(),
+        ),
+        const SizedBox(height: 12),
+        InchField(
+          label: 'হাতার দৈর্ঘ্য (Sleeve Length)',
+          controller: _sleeveLengthController,
+          onChanged: (_) => _recompute(),
+        ),
+        const SizedBox(height: 12),
+        InchField(
+          label: _garment == 'প্যান্ট'
+              ? 'পেছনের পায়ের প্রস্থ (Back Leg Width)'
+              : 'হাতার প্রস্থ (Sleeve Width)',
+          controller: _sleeveWidthController,
+          onChanged: (_) => _recompute(),
+        ),
+        const SizedBox(height: 12),
+        InchField(
+          label: 'কাপড়ের প্রস্থ (Fabric Width)',
+          controller: _fabricWidthController,
+          onChanged: (_) => _recompute(),
+        ),
+        if (_error != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(_error!, style: const TextStyle(color: Colors.red)),
+          ),
+        if (_result != null) ...[
+          const SizedBox(height: 8),
+          ResultRow(
+            label: 'মোট ক্ষেত্রফল (Total Area)',
+            value: '${fmt(_result!.totalAreaSqInch)} বর্গ ইঞ্চি',
+          ),
+          ResultRow(
+            label: 'কাপড় লাগবে (মিটারে)',
+            value: '${fmt(_result!.lengthMetres)} মি',
+          ),
+          ResultRow(
+            label: 'কাপড় লাগবে (গজে)',
+            value: '${fmt(_result!.lengthYards)} গজ',
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: _share,
+              icon: const Icon(Icons.share_outlined),
+              label: const Text('খরচ শেয়ার করি'),
+            ),
           ),
         ],
       ],

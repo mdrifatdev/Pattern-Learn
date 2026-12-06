@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'services/progress_store.dart';
 import 'theme.dart';
 import 'ui/calculators_page.dart';
+import 'ui/glossary_page.dart';
 import 'ui/lesson_page.dart';
 
 void main() {
@@ -29,7 +30,7 @@ class PatternLearnApp extends StatelessWidget {
   }
 }
 
-/// ৪টি লেভেলের তথ্য।
+/// ৭টি লেভেলের তথ্য।
 class LevelInfo {
   final String id;
   final String title;
@@ -62,6 +63,21 @@ const List<LevelInfo> levels = [
     id: 'level_4',
     title: 'লেভেল ৪ — হাতা ও শার্ট (Sleeve & Shirt)',
     subtitle: 'হাতার ড্রাফট আর শার্টের প্যাটার্ন — সব মিলিয়ে একটা পোশাক।',
+  ),
+  LevelInfo(
+    id: 'level_5',
+    title: 'লেভেল ৫ — প্যান্ট / ট্রাউজার (Trouser)',
+    subtitle: 'প্যান্টের ড্রাফট — রাইজ, ফর্ক, হাঁটু আর পায়ের তলা।',
+  ),
+  LevelInfo(
+    id: 'level_6',
+    title: 'লেভেল ৬ — কুর্তা ও জ্যাকেট (Kurta & Jacket)',
+    subtitle: 'বডিস ব্লক থেকে কুর্তা আর জ্যাকেট — ইজ়, গলা আর দৈর্ঘ্য বদলে যায়।',
+  ),
+  LevelInfo(
+    id: 'level_7',
+    title: 'লেভেল ৭ — ফিটিং ও সাধারণ ভুল (Fitting)',
+    subtitle: '৮টি সাধারণ ফিটিং সমস্যার কারণ আর সমাধান।',
   ),
 ];
 
@@ -104,7 +120,11 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Pattern শিখি')),
-      body: _tabIndex == 0 ? _buildLearnTab() : const CalculatorsPage(),
+      body: _tabIndex == 0
+          ? _buildLearnTab()
+          : _tabIndex == 1
+              ? const CalculatorsPage()
+              : const GlossaryPage(),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _tabIndex,
         onTap: (index) => setState(() => _tabIndex = index),
@@ -116,6 +136,10 @@ class _HomePageState extends State<HomePage> {
           BottomNavigationBarItem(
             icon: Icon(Icons.calculate_outlined),
             label: 'ক্যালকুলেটর',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.book_outlined),
+            label: 'শব্দকোষ',
           ),
         ],
       ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/lessons.dart';
+import 'diagrams.dart';
 import 'draft_calculators.dart';
 import 'lesson_widgets.dart';
 import 'quiz_widget.dart';
@@ -53,6 +54,48 @@ class Level4Page extends StatelessWidget {
                     ),
                   ),
               ],
+            ),
+          ),
+        ),
+        const SectionHeading('শার্টের অংশের নাম — কোনটা কী, কোথায়'),
+        const ShirtPartsDiagram(),
+        const SizedBox(height: 8),
+        const Text(
+          'ছবিতে নম্বর দেখে নিচের তালিকা মিলিয়ে নিন — প্রতিটি অংশের নাম, '
+          'কী, কোথায় থাকে, আর প্যাটার্নের টুকরোর নাম দেওয়া আছে।',
+          style: TextStyle(fontSize: 14),
+        ),
+        const SizedBox(height: 8),
+        ...shirtParts.map(
+          (part) => Card(
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${part.bn} (${part.en})',
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(part.what, style: const TextStyle(fontSize: 15)),
+                  const SizedBox(height: 4),
+                  Text(
+                    'কোথায়: ${part.where}',
+                    style: const TextStyle(fontSize: 14),
+                  ),
+                  Text(
+                    'প্যাটার্নের টুকরো: ${part.piece}',
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontStyle: FontStyle.italic,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

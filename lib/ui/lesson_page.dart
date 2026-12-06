@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
 
+import 'glossary_page.dart';
 import 'level1_page.dart';
 import 'level2_page.dart';
 import 'level3_page.dart';
 import 'level4_page.dart';
+import 'level5_page.dart';
+import 'level6_page.dart';
+import 'level7_page.dart';
 
 /// লেসন পাতা — লেভেল আইডি অনুযায়ী সঠিক লেভেলের পাতা খোলে।
 ///
 /// আইডিগুলো ProgressStore.levelIds-এর সঙ্গে মিলিয়ে রাখা হয়েছে:
-/// 'level_1', 'level_2', 'level_3', 'level_4'।
+/// 'level_1' থেকে 'level_7'।
 class LessonPage extends StatelessWidget {
   /// লেভেলের আইডি, যেমন 'level_1'।
   final String levelId;
@@ -34,6 +38,12 @@ class LessonPage extends StatelessWidget {
         body = const Level3Page();
       case 'level_4':
         body = const Level4Page();
+      case 'level_5':
+        body = const Level5Page();
+      case 'level_6':
+        body = const Level6Page();
+      case 'level_7':
+        body = const Level7Page();
       default:
         body = const Center(
           child: Padding(
@@ -46,7 +56,22 @@ class LessonPage extends StatelessWidget {
         );
     }
     return Scaffold(
-      appBar: AppBar(title: Text(levelTitle)),
+      appBar: AppBar(
+        title: Text(levelTitle),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.book_outlined),
+            tooltip: 'শব্দকোষ',
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const GlossaryPage(),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
       body: body,
     );
   }

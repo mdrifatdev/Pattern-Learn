@@ -16,7 +16,14 @@ class BodicePainter extends CustomPainter {
   /// পেছনের দৈর্ঘ্য (ইঞ্চিতে) — ফ্রেমের উচ্চতা।
   final double backLength;
 
-  BodicePainter({required this.draft, required this.backLength});
+  /// ধাপের নম্বর দেখাবে কি না (লেভেল ৩-এর ডায়াগ্রামে হ্যাঁ)।
+  final bool showNumbers;
+
+  BodicePainter({
+    required this.draft,
+    required this.backLength,
+    this.showNumbers = false,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -127,6 +134,36 @@ class BodicePainter extends CustomPainter {
     _drawLabel(canvas, 'বুক', p(draft.halfBust + 0.4, draft.armholeDepth));
     _drawLabel(canvas, 'কোমর', p(draft.halfWaist + 0.4, backLength - 0.5));
     _drawLabel(canvas, 'আর্মহোল', p(draft.backFrame + 0.6, draft.armholeDepth - 2.2));
+
+    // --- ধাপের নম্বর (১ গলা, ২ কাঁধ, ৩ আর্মহোল, ৪ বুক, ৫ কোমর, ৬ সামনের গলা) ---
+    if (showNumbers) {
+      _drawNumber(canvas, p(draft.neckWidth, draft.backNeckDepth), 1);
+      _drawNumber(canvas, p(draft.backFrame, draft.shoulderDropBack), 2);
+      _drawNumber(canvas, p(draft.halfBust, draft.armholeDepth), 3);
+      _drawNumber(canvas, p(draft.halfBust, draft.armholeDepth + 1.5), 4);
+      _drawNumber(canvas, p(draft.halfWaist, backLength), 5);
+      _drawNumber(canvas, p(0, draft.frontNeckDepth), 6);
+    }
+  }
+
+  /// নম্বরসহ বৃত্ত আঁকে।
+  void _drawNumber(Canvas canvas, Offset at, int number) {
+    final circlePaint = Paint()
+      ..color = AppTheme.cobalt
+      ..style = PaintingStyle.fill;
+    canvas.drawCircle(at, 10, circlePaint);
+    final painter = TextPainter(
+      text: TextSpan(
+        text: '$number',
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 12,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+      textDirection: ui.TextDirection.ltr,
+    )..layout();
+    painter.paint(canvas, at - const Offset(3.5, 6));
   }
 
   /// পথটিকে ড্যাশ (ভাঙা) রেখায় রূপান্তর করে।
@@ -161,7 +198,8 @@ class BodicePainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant BodicePainter oldDelegate) {
     return oldDelegate.draft != draft ||
-        oldDelegate.backLength != backLength;
+        oldDelegate.backLength != backLength ||
+        oldDelegate.showNumbers != showNumbers;
   }
 }
 
@@ -170,10 +208,14 @@ class BodiceDrawing extends StatelessWidget {
   final BodiceDraft draft;
   final double backLength;
 
+  /// ধাপের নম্বর দেখাবে কি না।
+  final bool showNumbers;
+
   const BodiceDrawing({
     super.key,
     required this.draft,
     required this.backLength,
+    this.showNumbers = false,
   });
 
   @override
@@ -187,7 +229,11 @@ class BodiceDrawing extends StatelessWidget {
         border: Border.all(color: Theme.of(context).dividerColor),
       ),
       child: CustomPaint(
-        painter: BodicePainter(draft: draft, backLength: backLength),
+        painter: BodicePainter(
+          draft: draft,
+          backLength: backLength,
+          showNumbers: showNumbers,
+        ),
       ),
     );
   }

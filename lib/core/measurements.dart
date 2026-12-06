@@ -12,6 +12,9 @@ const Map<String, (double, double)> measurementRanges = {
   'sleeveLength': (16, 28),
   'armholeCirc': (12, 24),
   'bodyLength': (24, 34),
+  'inseam': (24, 36),
+  'outseam': (34, 46),
+  'kurtaLength': (36, 48),
 };
 
 /// মাপের বাংলা নাম — ভ্যালিডেশন বার্তায় দেখানো হয়।
@@ -28,6 +31,9 @@ const Map<String, String> measurementNamesBn = {
   'armholeDepth': 'আর্মহোলের গভীরতা',
   'frontLength': 'সামনের দৈর্ঘ্য',
   'wrist': 'কব্জি',
+  'inseam': 'ইনসিম',
+  'outseam': 'আউটসিম',
+  'kurtaLength': 'কুর্তার দৈর্ঘ্য',
 };
 
 /// একটি মাপ যাচাই করে। ঠিক থাকলে `null` ফেরত দেয়,
@@ -64,4 +70,7 @@ const Map<String, String> measurementHints = {
   'backLength': 'ঘাড়ের গোড়া (Nape) থেকে কোমর পর্যন্ত পিঠের মাঝখান দিয়ে মাপুন।',
   'frontLength': 'কাঁধের উঁচু জায়গা থেকে কোমর পর্যন্ত সামনের দিক দিয়ে মাপুন।',
   'wrist': 'কব্জির হাড়ের ওপর দিয়ে ফিতা ঘুরিয়ে মাপুন।',
+  'inseam': 'কুঁচকি থেকে পায়ের তলা পর্যন্ত, পায়ের ভেতরের দিক দিয়ে মাপুন।',
+  'outseam': 'কোমর থেকে পায়ের তলা পর্যন্ত, পায়ের বাইরের দিক দিয়ে মাপুন।',
+  'kurtaLength': 'কাঁধের সবচেয়ে উঁচু জায়গা থেকে যতটা লম্বা চান, সেখান পর্যন্ত মাপুন।',
 };

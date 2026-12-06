@@ -17,7 +17,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  testWidgets('অ্যাপ চালু হয় — "Pattern শিখি" ও ৪টি লেভেল কার্ড দেখায়',
+  testWidgets('অ্যাপ চালু হয় — "Pattern শিখি" ও ৭টি লেভেল কার্ড দেখায়',
       (WidgetTester tester) async {
     await tester.pumpWidget(const PatternLearnApp());
     await tester.pumpAndSettle();
@@ -28,6 +28,9 @@ void main() {
         findsOneWidget);
     expect(find.text('লেভেল ৩ — বেসিক বডিস ব্লক (Basic Bodice Block)'),
         findsOneWidget);
+    // অগ্রগতি: এখনো কোনো লেভেল শেষ হয়নি — নিচে স্ক্রল করার আগেই দেখি,
+    // কারণ ListView অনেক নিচে গেলে ওপরের হেডার ট্রি থেকে সরে যায়।
+    expect(find.text('0/7 লেভেল সম্পন্ন'), findsOneWidget);
     // ৪ নম্বর কার্ডটি প্রথমে ভিউপোর্টের নিচে থাকে — স্ক্রল করে দেখি।
     await tester.scrollUntilVisible(
       find.text('লেভেল ৪ — হাতা ও শার্ট (Sleeve & Shirt)'),
@@ -35,12 +38,29 @@ void main() {
     );
     expect(find.text('লেভেল ৪ — হাতা ও শার্ট (Sleeve & Shirt)'),
         findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('লেভেল ৫ — প্যান্ট / ট্রাউজার (Trouser)'),
+      200,
+    );
+    expect(find.text('লেভেল ৫ — প্যান্ট / ট্রাউজার (Trouser)'),
+        findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('লেভেল ৬ — কুর্তা ও জ্যাকেট (Kurta & Jacket)'),
+      200,
+    );
+    expect(find.text('লেভেল ৬ — কুর্তা ও জ্যাকেট (Kurta & Jacket)'),
+        findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('লেভেল ৭ — ফিটিং ও সাধারণ ভুল (Fitting)'),
+      200,
+    );
+    expect(find.text('লেভেল ৭ — ফিটিং ও সাধারণ ভুল (Fitting)'),
+        findsOneWidget);
 
-    // নিচের নেভিগেশন: "শিখি" ও "ক্যালকুলেটর"।
+    // নিচের নেভিগেশন: "শিখি", "ক্যালকুলেটর" ও "শব্দকোষ"।
     expect(find.text('শিখি'), findsOneWidget);
     expect(find.text('ক্যালকুলেটর'), findsOneWidget);
-    // অগ্রগতি: এখনো কোনো লেভেল শেষ হয়নি।
-    expect(find.text('0/4 লেভেল সম্পন্ন'), findsOneWidget);
+    expect(find.text('শব্দকোষ'), findsOneWidget);
   });
 
   testWidgets('লেভেল কার্ডে ট্যাপ করলে আসল লেসন পাতা খোলে',

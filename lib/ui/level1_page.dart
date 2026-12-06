@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/lessons.dart';
+import 'glossary_page.dart';
 import 'lesson_widgets.dart';
 import 'quiz_widget.dart';
 
@@ -92,6 +93,59 @@ class Level1Page extends StatelessWidget {
                   ),
               ],
             ),
+          ),
+        ),
+        const SectionHeading('সিম (Seam) — কাকে বলে, কেন হয়'),
+        for (final section in level1SeamSections)
+          LessonSectionView(heading: section.heading, body: section.body),
+        const SectionHeading('সিমের প্রকারভেদ'),
+        ...level1SeamTypes.map(
+          (seam) => Card(
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    seam.name,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(seam.when, style: const TextStyle(fontSize: 15)),
+                  const SizedBox(height: 4),
+                  Text(
+                    'সুবিধা: ${seam.advantage}',
+                    style: const TextStyle(fontSize: 14),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'কোথায় ব্যবহার হয়: ${seam.usedIn}',
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontStyle: FontStyle.italic,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        SizedBox(
+          width: double.infinity,
+          child: OutlinedButton.icon(
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const GlossaryPage(),
+                ),
+              );
+            },
+            icon: const Icon(Icons.book_outlined),
+            label: const Text('সব শব্দের অর্থ দেখি (শব্দকোষ)'),
           ),
         ),
         const SectionHeading('কুইজ — নিজেকে যাচাই করি'),

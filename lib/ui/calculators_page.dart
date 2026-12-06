@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../core/grading.dart';
 import '../core/measurements.dart';
+import '../core/size_charts.dart';
+import '../services/saved_patterns.dart';
 import 'draft_calculators.dart';
 import 'lesson_widgets.dart';
 
@@ -25,6 +27,8 @@ class _CalculatorsPageState extends State<CalculatorsPage> {
 
   GradingBase _base = baseSizeM;
   String? _baseError;
+  String _chart = 'men';
+  final SavedPatternStore _patternStore = SavedPatternStore();
 
   @override
   void dispose() {
@@ -141,7 +145,127 @@ class _CalculatorsPageState extends State<CalculatorsPage> {
           'নিতম্ব ${fmt(_base.hip)}", পেছনের দৈর্ঘ্য ${fmt(_base.backLength)}"।',
           style: const TextStyle(fontSize: 14),
         ),
+        const SectionHeading('প্যান্ট / ট্রাউজার ক্যালকুলেটর'),
+        const TrouserCalculatorSection(),
+        const SectionHeading('কুর্তা ক্যালকুলেটর'),
+        const KurtaCalculatorSection(),
+        const SectionHeading('জ্যাকেট ক্যালকুলেটর'),
+        const JacketCalculatorSection(),
+        const SectionHeading('ফ্যাব্রিক খরচ (Fabric Consumption)'),
+        const ConsumptionCalculatorSection(),
+        const SectionHeading('স্ট্যান্ডার্ড সাইজ চার্ট'),
+        const Text(
+          'পুরুষ, মহিলা ও শিশুদের স্ট্যান্ডার্ড শরীরের মাপ — গড় মাপ; '
+          'বায়ারের স্পেসিফিকেশন আলাদা হলে সেটাই চূড়ান্ত।',
+          style: TextStyle(fontSize: 15),
+        ),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 8,
+          children: [
+            _chartChip('men', 'পুরুষ'),
+            _chartChip('women', 'মহিলা'),
+            _chartChip('kids', 'শিশু'),
+          ],
+        ),
+        const SizedBox(height: 12),
+        _sizeChartTable(),
+        const SectionHeading('আমার সংরক্ষিত প্যাটার্ন'),
+        FutureBuilder<List<SavedPattern>>(
+          future: _patternStore.loadAll(),
+          builder: (context, snapshot) {
+            final patterns = snapshot.data ?? const <SavedPattern>[];
+            if (patterns.isEmpty) {
+              return const Card(
+                child: Padding(
+                  padding: EdgeInsets.all(16),
+                  child: Text(
+                    'এখনো কোনো প্যাটার্ন সংরক্ষণ করা হয়নি — লেভেল ৩, ৪, ৫ বা ৬-এর '
+                    'ক্যালকুলেটর থেকে "প্যাটার্ন সংরক্ষণ করি" বোতামে সংরক্ষণ করুন।',
+                    style: TextStyle(fontSize: 15),
+                  ),
+                ),
+              );
+            }
+            return Column(
+              children: [
+                for (var i = 0; i < patterns.length; i++)
+                  Card(
+                    child: ListTile(
+                      title: Text(
+                        '${patterns[i].name} (${patterns[i].garment})',
+                      ),
+                      subtitle: Text(patterns[i].summary),
+                      trailing: IconButton(
+                        icon: const Icon(Icons.delete_outline),
+                        tooltip: 'মুছে ফেলি',
+                        onPressed: () async {
+                          await _patternStore.deleteAt(i);
+                          setState(() {});
+                        },
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
       ],
+    );
+  }
+
+  Widget _chartChip(String value, String label) {
+    final selected = _chart == value;
+    return ChoiceChip(
+      label: Text(label),
+      selected: selected,
+      onSelected: (_) => setState(() => _chart = value),
+    );
+  }
+
+  Widget _sizeChartTable() {
+    final rows = sizeChartFor(_chart);
+    final step = gradingStepFor(_chart);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(8),
+        child: Column(
+          children: [
+            Table(
+              border: TableBorder.all(color: Colors.grey),
+              children: [
+                const TableRow(
+                  decoration: BoxDecoration(color: Color(0xFFE3EBFB)),
+                  children: [
+                    _Cell('সাইজ', bold: true),
+                    _Cell('বুক', bold: true),
+                    _Cell('কোমর', bold: true),
+                    _Cell('নিতম্ব', bold: true),
+                    _Cell('পেছনের দৈর্ঘ্য', bold: true),
+                  ],
+                ),
+                for (final row in rows)
+                  TableRow(
+                    children: [
+                      _Cell(row.size, bold: true),
+                      _Cell('${fmt(row.chest)}"'),
+                      _Cell('${fmt(row.waist)}"'),
+                      _Cell('${fmt(row.hip)}"'),
+                      _Cell('${fmt(row.backLength)}"'),
+                    ],
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'গ্রেডিং ধাপ (পরের সাইজ): বুক +${fmt(step.chest)}", '
+              'কোমর +${fmt(step.waist)}", নিতম্ব +${fmt(step.hip)}", '
+              'পেছনের দৈর্ঘ্য +${fmt(step.backLength)}"।',
+              style: const TextStyle(fontSize: 14),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
