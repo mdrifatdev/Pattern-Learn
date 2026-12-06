@@ -1,0 +1,211 @@
+import 'package:flutter/material.dart';
+
+import 'services/progress_store.dart';
+import 'theme.dart';
+import 'ui/calculators_page.dart';
+import 'ui/lesson_page.dart';
+
+void main() {
+  runApp(const PatternLearnApp());
+}
+
+/// Pattern শিখি — পোশাকের প্যাটার্ন মেকিং শেখার অ্যাপ।
+///
+/// সম্পূর্ণ বাংলা-ফার্স্ট: লেসন, UI, নির্দেশনা, বোতাম — সব বাংলায়;
+/// টেকনিক্যাল শব্দগুলো বন্ধনীতে ইংরেজিতে (যেমন Bodice Block, Grainline,
+/// Ease)। অফলাইন-ফার্স্ট, কোনো নেটওয়ার্ক কল নেই।
+class PatternLearnApp extends StatelessWidget {
+  const PatternLearnApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Pattern শিখি',
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      themeMode: ThemeMode.system,
+      home: const HomePage(),
+    );
+  }
+}
+
+/// ৪টি লেভেলের তথ্য।
+class LevelInfo {
+  final String id;
+  final String title;
+  final String subtitle;
+
+  const LevelInfo({
+    required this.id,
+    required this.title,
+    required this.subtitle,
+  });
+}
+
+const List<LevelInfo> levels = [
+  LevelInfo(
+    id: 'level_1',
+    title: 'লেভেল ১ — বেসিক (Basics)',
+    subtitle: 'প্যাটার্ন কী, কী কী টুল লাগে, কাগজ আর ফিতার সঙ্গে পরিচয়।',
+  ),
+  LevelInfo(
+    id: 'level_2',
+    title: 'লেভেল ২ — শরীরের মাপ (Body Measurement)',
+    subtitle: 'সঠিকভাবে মাপ নেওয়া: বুক, কোমর, নিতম্ব, কাঁধ, গলা।',
+  ),
+  LevelInfo(
+    id: 'level_3',
+    title: 'লেভেল ৩ — বেসিক বডিস ব্লক (Basic Bodice Block)',
+    subtitle: 'মাপ থেকে প্রথম বডিস ব্লকের ড্রাফট আঁকা।',
+  ),
+  LevelInfo(
+    id: 'level_4',
+    title: 'লেভেল ৪ — হাতা ও শার্ট (Sleeve & Shirt)',
+    subtitle: 'হাতার ড্রাফট আর শার্টের প্যাটার্ন — সব মিলিয়ে একটা পোশাক।',
+  ),
+];
+
+class HomePage extends StatefulWidget {
+  const HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  final ProgressStore _store = ProgressStore();
+  int _tabIndex = 0;
+  int _completed = 0;
+  Set<String> _completedIds = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _refreshProgress();
+  }
+
+  /// ProgressStore থেকে অগ্রগতি পড়ে — লেসন থেকে ফিরলেও আবার পড়া হয়।
+  Future<void> _refreshProgress() async {
+    final count = await _store.completedCount();
+    final ids = <String>{};
+    for (final id in ProgressStore.levelIds) {
+      if (await _store.isLessonComplete(id)) {
+        ids.add(id);
+      }
+    }
+    if (!mounted) return;
+    setState(() {
+      _completed = count;
+      _completedIds = ids;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Pattern শিখি')),
+      body: _tabIndex == 0 ? _buildLearnTab() : const CalculatorsPage(),
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _tabIndex,
+        onTap: (index) => setState(() => _tabIndex = index),
+        items: const [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.school_outlined),
+            label: 'শিখি',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.calculate_outlined),
+            label: 'ক্যালকুলেটর',
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLearnTab() {
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        const Text(
+          'Pattern শিখি',
+          style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: 8),
+        const Text(
+          'শুরু থেকে পোশাকের প্যাটার্ন মেকিং শিখুন — ধাপে ধাপে, বাংলায়।',
+          style: TextStyle(fontSize: 16),
+        ),
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            Expanded(
+              child: LinearProgressIndicator(
+                value: _completed / ProgressStore.levelIds.length,
+                minHeight: 8,
+                backgroundColor: Theme.of(context).dividerColor,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Text(
+              '$_completed/${ProgressStore.levelIds.length} লেভেল সম্পন্ন',
+              style: const TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 24),
+        ...levels.map(_buildLevelCard),
+      ],
+    );
+  }
+
+  Widget _buildLevelCard(LevelInfo level) {
+    final done = _completedIds.contains(level.id);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Card(
+        child: InkWell(
+          onTap: () {
+            Navigator.of(context)
+                .push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => LessonPage(
+                      levelId: level.id,
+                      levelTitle: level.title,
+                    ),
+                  ),
+                )
+                .then((_) => _refreshProgress());
+          },
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        level.title,
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(level.subtitle),
+                    ],
+                  ),
+                ),
+                if (done)
+                  const Icon(Icons.check_circle, color: Colors.green),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
