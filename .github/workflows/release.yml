@@ -1,0 +1,115 @@
+name: Release PatternLearn
+
+on:
+  push:
+    branches: [main]
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version, e.g. 1.0.1 (tag will be v1.0.1). Leave empty to use pubspec.yaml."
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build APK and publish Release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+      - name: Get release version
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ -n "${{ inputs.version }}" ]; then
+            VER="${{ inputs.version }}"
+          elif [ "${{ github.ref_type }}" = "tag" ]; then
+            VER="${{ github.ref_name }}"
+            VER="${VER#v}"
+          else
+            VER=$(grep '^version:' pubspec.yaml | sed 's/version: //; s/+.*//')
+          fi
+          echo "TAG=v$VER" >> "$GITHUB_ENV"
+          echo "Release version: v$VER"
+      # A push without a version bump must not re-release the same tag:
+      # it used to retry the whole build and fail on the existing release.
+      # If the tag already has a release, the rest of the job is skipped.
+      - name: Skip if this version is already released
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/${{ github.repository }}/releases/tags/$TAG" --silent >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Release $TAG already exists — skipping build and publish."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Set up Java 17
+        if: steps.check.outputs.exists != 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Set up Flutter 3.35.7
+        if: steps.check.outputs.exists != 'true'
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.35.7"
+          channel: stable
+          cache: true
+      - name: Install dependencies
+        if: steps.check.outputs.exists != 'true'
+        run: flutter pub get
+      - name: Set up Python 3.12
+        if: steps.check.outputs.exists != 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Generate launcher icons
+        if: steps.check.outputs.exists != 'true'
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 tools/generate_icons.py
+      - name: Analyse
+        if: steps.check.outputs.exists != 'true'
+        run: flutter analyze
+      - name: Test
+        if: steps.check.outputs.exists != 'true'
+        run: flutter test
+      - name: Set up release signing key
+        if: steps.check.outputs.exists != 'true'
+        run: |
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > android/app/patternlearn-release.keystore
+          cat > android/key.properties <<EOF
+          storePassword=${{ secrets.KEYSTORE_PASSWORD }}
+          keyPassword=${{ secrets.KEY_PASSWORD }}
+          keyAlias=${{ secrets.KEY_ALIAS }}
+          storeFile=patternlearn-release.keystore
+          EOF
+      - name: Build APK (release)
+        if: steps.check.outputs.exists != 'true'
+        # --obfuscate + --split-debug-info strip symbol/debug info out of
+        # libapp.so (the app's own code, ~5.4 MB of the ~17.6 MB APK).
+        # The 11 MB Flutter engine is fixed and cannot shrink further.
+        run: flutter build apk --release --target-platform android-arm64 --obfuscate --split-debug-info=build/app/outputs/symbols
+      - name: Rename APK for the release
+        if: steps.check.outputs.exists != 'true'
+        run: |
+          cp build/app/outputs/flutter-apk/app-release.apk "PatternLearn-$TAG.apk"
+          ls -lh "PatternLearn-$TAG.apk"
+      - name: Publish GitHub Release
+        if: steps.check.outputs.exists != 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.TAG }}
+          name: Version ${{ env.TAG }}
+          generate_release_notes: true
+          body: |
+            Pattern শিখি — পোশাকের প্যাটার্ন মেকিং শেখার অ্যাপ। বাংলায়, অফলাইনে, শুরু থেকে।
+            ৪টি লেভেল: বেসিক, শরীরের মাপ, বেসিক বডিস ব্লক, হাতা ও শার্ট — সঙ্গে বডিস, হাতা ও গ্রেডিংয়ের ক্যালকুলেটর।
+            ইনস্টল: নিচের PatternLearn APK ডাউনলোড করে ফোনে ইনস্টল করুন।
+          files: PatternLearn-${{ env.TAG }}.apk
