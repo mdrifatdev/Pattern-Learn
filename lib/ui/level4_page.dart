@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/lessons.dart';
 import 'diagrams.dart';
 import 'draft_calculators.dart';
+import 'beginner_widgets.dart';
 import 'lesson_widgets.dart';
 import 'quiz_widget.dart';
 
@@ -15,6 +16,7 @@ class Level4Page extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        const BeginnerSection(levelId: 'level_4'),
         const Text(
           'লেভেল ৪ — হাতা ও শার্ট',
           style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),

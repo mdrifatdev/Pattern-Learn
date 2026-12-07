@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/lessons.dart';
+import 'beginner_widgets.dart';
 import 'lesson_widgets.dart';
 import 'quiz_widget.dart';
 
@@ -13,6 +14,7 @@ class Level7Page extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        const BeginnerSection(levelId: 'level_7'),
         const Text(
           'লেভেল ৭ — ফিটিং ও সাধারণ ভুল',
           style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),

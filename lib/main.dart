@@ -3,8 +3,11 @@ import 'package:flutter/material.dart';
 import 'services/progress_store.dart';
 import 'theme.dart';
 import 'ui/calculators_page.dart';
+import 'ui/final_exam_page.dart';
 import 'ui/glossary_page.dart';
 import 'ui/lesson_page.dart';
+import 'ui/library_page.dart';
+import 'ui/projects_page.dart';
 
 void main() {
   runApp(const PatternLearnApp());
@@ -139,9 +142,14 @@ class _HomePageState extends State<HomePage> {
           ? _buildLearnTab()
           : _tabIndex == 1
               ? const CalculatorsPage()
-              : const GlossaryPage(),
+              : _tabIndex == 2
+                  ? const ProjectsPage()
+                  : _tabIndex == 3
+                      ? const LibraryPage()
+                      : const GlossaryPage(),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _tabIndex,
+        type: BottomNavigationBarType.fixed,
         onTap: (index) => setState(() => _tabIndex = index),
         items: const [
           BottomNavigationBarItem(
@@ -151,6 +159,14 @@ class _HomePageState extends State<HomePage> {
           BottomNavigationBarItem(
             icon: Icon(Icons.calculate_outlined),
             label: 'ক্যালকুলেটর',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.build_outlined),
+            label: 'প্রজেক্ট',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.folder_outlined),
+            label: 'লাইব্রেরি',
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.book_outlined),
@@ -196,6 +212,45 @@ class _HomePageState extends State<HomePage> {
         ),
         const SizedBox(height: 24),
         ...levels.map(_buildLevelCard),
+        Card(
+          child: InkWell(
+            onTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const FinalExamPage(),
+                ),
+              );
+            },
+            child: const Padding(
+              padding: EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  Icon(Icons.emoji_events_outlined),
+                  SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'ফাইনাল রিভিশন পরীক্ষা',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        SizedBox(height: 4),
+                        Text(
+                          'সব ১০টি লেভেল থেকে ২০টি প্রশ্ন — নিজেকে যাচাই করুন।',
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
       ],
     );
   }

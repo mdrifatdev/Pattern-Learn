@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/lessons.dart';
 import 'diagrams.dart';
+import 'beginner_widgets.dart';
 import 'lesson_widgets.dart';
 import 'quiz_widget.dart';
 
@@ -14,6 +15,7 @@ class Level10Page extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        const BeginnerSection(levelId: 'level_10'),
         const Text(
           'লেভেল ১০ — গার্মেন্টস CAD',
           style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),

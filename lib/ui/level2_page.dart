@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/lessons.dart';
 import 'diagrams.dart';
+import 'beginner_widgets.dart';
 import 'lesson_widgets.dart';
 import 'measurement_form.dart';
 import 'quiz_widget.dart';
@@ -15,6 +16,7 @@ class Level2Page extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        const BeginnerSection(levelId: 'level_2'),
         const Text(
           'লেভেল ২ — শরীরের মাপ নেওয়া',
           style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),

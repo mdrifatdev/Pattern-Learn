@@ -116,6 +116,9 @@ void main() {
     await tester.tap(find.text('লেভেল ৩ — বেসিক বডিস ব্লক (Basic Bodice Block)'));
     await tester.pumpAndSettle();
 
+    // v1.3.0-এ লেভেল পাতার শুরুতে বিগিনার-ব্যাখ্যার টাইল যোগ হয়েছে বলে
+    // ড্রাফটের ধাপগুলো একটু নিচে নেমেছে — টেনে নামিয়ে দেখি।
+    await _scrollDownTo(tester, find.text('অর্ধ-বুক বের করি'));
     // বুক ৩৮" → অর্ধ-বুক ৩৮ ÷ ২ + ২ = ২১"।
     expect(find.text('অর্ধ-বুক বের করি'), findsOneWidget);
     expect(find.text('21"'), findsOneWidget);
