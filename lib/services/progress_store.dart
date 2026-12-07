@@ -8,7 +8,7 @@ class ProgressStore {
   static const String _lessonPrefix = 'pl_lesson_complete_';
   static const String _quizPrefix = 'pl_quiz_best_';
 
-  /// এই অ্যাপের ৭টি লেভেলের আইডি।
+  /// এই অ্যাপের ১০টি লেভেলের আইডি।
   static const List<String> levelIds = [
     'level_1',
     'level_2',
@@ -17,6 +17,9 @@ class ProgressStore {
     'level_5',
     'level_6',
     'level_7',
+    'level_8',
+    'level_9',
+    'level_10',
   ];
 
   /// একটি লেসন শেষ হয়েছে বলে চিহ্নিত করে।
@@ -31,7 +34,7 @@ class ProgressStore {
     return prefs.getBool('$_lessonPrefix$levelId') ?? false;
   }
 
-  /// কতগুলো লেভেল শেষ হয়েছে (৭-এর মধ্যে)।
+  /// কতগুলো লেভেল শেষ হয়েছে (১০-এর মধ্যে)।
   Future<int> completedCount() async {
     final prefs = await SharedPreferences.getInstance();
     var count = 0;

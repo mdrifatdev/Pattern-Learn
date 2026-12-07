@@ -17,7 +17,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  testWidgets('অ্যাপ চালু হয় — "Pattern শিখি" ও ৭টি লেভেল কার্ড দেখায়',
+  testWidgets('অ্যাপ চালু হয় — "Pattern শিখি" ও ১০টি লেভেল কার্ড দেখায়',
       (WidgetTester tester) async {
     await tester.pumpWidget(const PatternLearnApp());
     await tester.pumpAndSettle();
@@ -30,7 +30,7 @@ void main() {
         findsOneWidget);
     // অগ্রগতি: এখনো কোনো লেভেল শেষ হয়নি — নিচে স্ক্রল করার আগেই দেখি,
     // কারণ ListView অনেক নিচে গেলে ওপরের হেডার ট্রি থেকে সরে যায়।
-    expect(find.text('0/7 লেভেল সম্পন্ন'), findsOneWidget);
+    expect(find.text('0/10 লেভেল সম্পন্ন'), findsOneWidget);
     // ৪ নম্বর কার্ডটি প্রথমে ভিউপোর্টের নিচে থাকে — স্ক্রল করে দেখি।
     await tester.scrollUntilVisible(
       find.text('লেভেল ৪ — হাতা ও শার্ট (Sleeve & Shirt)'),
@@ -56,6 +56,29 @@ void main() {
     );
     expect(find.text('লেভেল ৭ — ফিটিং ও সাধারণ ভুল (Fitting)'),
         findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('লেভেল ৮ — অ্যাডভান্সড ড্রাফটিং (Advanced Drafting)'),
+      200,
+    );
+    expect(find.text('লেভেল ৮ — অ্যাডভান্সড ড্রাফটিং (Advanced Drafting)'),
+        findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text(
+        'লেভেল ৯ — স্কার্ট ও ড্রেস, শিশুদের পোশাক (Skirt & Dress)',
+      ),
+      200,
+    );
+    expect(
+      find.text(
+        'লেভেল ৯ — স্কার্ট ও ড্রেস, শিশুদের পোশাক (Skirt & Dress)',
+      ),
+      findsOneWidget,
+    );
+    await tester.scrollUntilVisible(
+      find.text('লেভেল ১০ — গার্মেন্টস CAD (CAD)'),
+      200,
+    );
+    expect(find.text('লেভেল ১০ — গার্মেন্টস CAD (CAD)'), findsOneWidget);
 
     // নিচের নেভিগেশন: "শিখি", "ক্যালকুলেটর" ও "শব্দকোষ"।
     expect(find.text('শিখি'), findsOneWidget);
@@ -159,5 +182,84 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('বুক-এর মাপ দিন।'), findsOneWidget);
+  });
+
+  testWidgets('লেভেল ৮ কার্ডে ট্যাপ করলে অ্যাডভান্সড ড্রাফটিং পাতা খোলে',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const PatternLearnApp());
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('লেভেল ৮ — অ্যাডভান্সড ড্রাফটিং (Advanced Drafting)'),
+      200,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.text('লেভেল ৮ — অ্যাডভান্সড ড্রাফটিং (Advanced Drafting)'),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('লেভেল ৮ — অ্যাডভান্সড ড্রাফটিং'), findsOneWidget);
+    // এই পাতায় TextField-গুলোর নিজস্ব Scrollable আছে বলে
+    // scrollUntilVisible এখানে চলে না — ListView টেনে নামিয়ে খুঁজি।
+    await _scrollDownTo(
+      tester,
+      find.text('ডার্ট ম্যানিপুলেশন (Dart Manipulation) কী?'),
+    );
+    expect(find.text('ডার্ট ম্যানিপুলেশন (Dart Manipulation) কী?'),
+        findsOneWidget);
+    await _scrollDownTo(tester, find.text('কুইজ — নিজেকে যাচাই করি'));
+    expect(find.text('কুইজ — নিজেকে যাচাই করি'), findsOneWidget);
+  });
+
+  testWidgets('লেভেল ৯-এ ডিফল্ট মাপে স্কার্ট ড্রাফটের মান দেখায়',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const PatternLearnApp());
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text(
+        'লেভেল ৯ — স্কার্ট ও ড্রেস, শিশুদের পোশাক (Skirt & Dress)',
+      ),
+      200,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.text(
+        'লেভেল ৯ — স্কার্ট ও ড্রেস, শিশুদের পোশাক (Skirt & Dress)',
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('লেভেল ৯ — স্কার্ট ও ড্রেস, শিশুদের পোশাক'),
+        findsOneWidget);
+    // কোমর ৩০, নিতম্ব ৪০ → কোয়ার্টার কোমর ৮", কোয়ার্টার নিতম্ব ১১"।
+    // এই পাতায় TextField আছে বলে scrollUntilVisible চলে না।
+    await _scrollDownTo(
+      tester,
+      find.text('কোয়ার্টার কোমর — কোমর ÷ ৪ + ০.৫'),
+    );
+    expect(find.text('কোয়ার্টার কোমর — কোমর ÷ ৪ + ০.৫'), findsOneWidget);
+    expect(find.text('8"'), findsWidgets);
+  });
+
+  testWidgets('লেভেল ১০ কার্ডে ট্যাপ করলে CAD পাতা খোলে',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const PatternLearnApp());
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('লেভেল ১০ — গার্মেন্টস CAD (CAD)'),
+      200,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('লেভেল ১০ — গার্মেন্টস CAD (CAD)'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('লেভেল ১০ — গার্মেন্টস CAD'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Gerber AccuMark'), 200);
+    expect(find.text('Gerber AccuMark'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('কুইজ — নিজেকে যাচাই করি'), 200);
+    expect(find.text('কুইজ — নিজেকে যাচাই করি'), findsOneWidget);
   });
 }

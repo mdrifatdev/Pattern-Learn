@@ -153,6 +153,24 @@ class _CalculatorsPageState extends State<CalculatorsPage> {
         const JacketCalculatorSection(),
         const SectionHeading('ফ্যাব্রিক খরচ (Fabric Consumption)'),
         const ConsumptionCalculatorSection(),
+        const SectionHeading('স্কার্ট ক্যালকুলেটর'),
+        const SkirtCalculatorSection(),
+        const SectionHeading('কলার ও হাতার ভ্যারিয়েশন'),
+        const VariationCalculatorSection(),
+        const SectionHeading('প্লিট ও গ্যাদার ক্যালকুলেটর'),
+        const PleatCalculatorSection(),
+        const SectionHeading('সঙ্কোচন (Shrinkage) ক্যালকুলেটর'),
+        const ShrinkageCalculatorSection(),
+        const SectionHeading('মার্কার এফিশিয়েন্সি'),
+        const MarkerCalculatorSection(),
+        const SectionHeading('অ্যাডভান্সড গ্রেডিং (Point Grading)'),
+        const Text(
+          'বেস সাইজ M থেকে প্রতি সাইজে প্রতিটি পয়েন্ট কত বাড়ে — গ্রেড রুল '
+          'টেবিল।',
+          style: TextStyle(fontSize: 15),
+        ),
+        const SizedBox(height: 12),
+        const AdvancedGradingSection(),
         const SectionHeading('স্ট্যান্ডার্ড সাইজ চার্ট'),
         const Text(
           'পুরুষ, মহিলা ও শিশুদের স্ট্যান্ডার্ড শরীরের মাপ — গড় মাপ; '

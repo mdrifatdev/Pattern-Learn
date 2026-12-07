@@ -581,3 +581,411 @@ class _PantPartsPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
+
+// ---------------------------------------------------------------------------
+// ডার্ট ম্যানিপুলেশন — কোমরের ডার্ট পাশের সেলাইয়ে সরানো (আগে / পরে)।
+// ---------------------------------------------------------------------------
+
+/// দুটি বডিসের ছবি — বামে কোমরে ডার্ট, ডানে ডার্ট পাশের সেলাইয়ে সরানো।
+/// দুটোতেই মোট চাপ ৫" — শুধু জায়গা বদলেছে।
+class DartTransferDiagram extends StatelessWidget {
+  const DartTransferDiagram({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      height: 240,
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: Theme.of(context).dividerColor),
+      ),
+      child: CustomPaint(painter: _DartTransferPainter()),
+    );
+  }
+}
+
+class _DartTransferPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final ink = Paint()
+      ..color = AppTheme.ink
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+    final vermilion = Paint()
+      ..color = AppTheme.vermilion
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+
+    void bodice(double left, double top) {
+      // সরল বডিস: ওপরে কাঁধ, নিচে কোমর।
+      final outline = Path()
+        ..moveTo(left + 10, top)
+        ..lineTo(left + 90, top)
+        ..lineTo(left + 84, top + 130)
+        ..lineTo(left + 16, top + 130)
+        ..close();
+      canvas.drawPath(outline, ink);
+    }
+
+    // বামে: কোমরে ডার্ট (নিচের মাঝখানে ত্রিভুজ)।
+    bodice(30, 30);
+    final waistDart = Path()
+      ..moveTo(65, 160)
+      ..lineTo(80, 160)
+      ..lineTo(72.5, 100)
+      ..close();
+    canvas.drawPath(waistDart, vermilion);
+    drawDiagramLabel(canvas, 'আগে: কোমরে ডার্ট', const Offset(30, 172));
+    drawDiagramLabel(canvas, 'চাপ ৫"', const Offset(30, 190));
+
+    // ডানে: ডার্ট পাশের সেলাইয়ে সরানো (ডান পাশে ত্রিভুজ)।
+    bodice(180, 30);
+    final sideDart = Path()
+      ..moveTo(264, 80)
+      ..lineTo(264, 100)
+      ..lineTo(220, 90)
+      ..close();
+    canvas.drawPath(sideDart, vermilion);
+    drawDiagramLabel(canvas, 'পরে: পাশের সেলাইয়ে ডার্ট', const Offset(180, 172));
+    drawDiagramLabel(canvas, 'চাপ একই ৫"', const Offset(180, 190));
+
+    // মাঝখানে তীর।
+    canvas.drawLine(const Offset(148, 95), const Offset(168, 95), ink);
+    drawDiagramLabel(canvas, '→', const Offset(150, 88));
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+// ---------------------------------------------------------------------------
+// প্রিন্সেস সিম — কাঁধ থেকে কোমর পর্যন্ত বাঁকা সেলাই, বুকের পয়েন্ট দিয়ে।
+// ---------------------------------------------------------------------------
+
+/// বডিসের ছবি — কাঁধ থেকে বুকের পয়েন্ট হয়ে কোমর পর্যন্ত বাঁকা রেখা।
+class PrincessSeamDiagram extends StatelessWidget {
+  const PrincessSeamDiagram({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      height: 260,
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: Theme.of(context).dividerColor),
+      ),
+      child: CustomPaint(painter: _PrincessSeamPainter()),
+    );
+  }
+}
+
+class _PrincessSeamPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    const cx = 150.0;
+    final ink = Paint()
+      ..color = AppTheme.ink
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+    final cobalt = Paint()
+      ..color = AppTheme.cobalt
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.5;
+
+    // বডিসের আকৃতি।
+    final outline = Path()
+      ..moveTo(cx - 60, 20)
+      ..lineTo(cx + 60, 20)
+      ..lineTo(cx + 54, 200)
+      ..lineTo(cx - 54, 200)
+      ..close();
+    canvas.drawPath(outline, ink);
+    // গলা: ওপরের মাঝখানে বাঁক।
+    canvas.drawArc(
+      Rect.fromCircle(center: const Offset(cx, 20), radius: 22),
+      0,
+      3.14,
+      false,
+      ink,
+    );
+    // প্রিন্সেস সিম: কাঁধ থেকে বুকের পয়েন্ট হয়ে কোমর পর্যন্ত বাঁকা রেখা।
+    final seam = Path()
+      ..moveTo(cx - 30, 20)
+      ..quadraticBezierTo(cx - 22, 110, cx - 26, 200);
+    canvas.drawPath(seam, cobalt);
+    // বুকের পয়েন্ট (Bust Point) — লাল বিন্দু।
+    canvas.drawCircle(
+      const Offset(cx - 24, 110),
+      5,
+      Paint()..color = AppTheme.vermilion,
+    );
+    drawDiagramLabel(canvas, 'প্রিন্সেস সিম', const Offset(cx + 66, 100));
+    drawDiagramLabel(canvas, 'বুকের পয়েন্ট', const Offset(cx + 66, 118));
+    drawDiagramLabel(canvas, 'কাঁধ', const Offset(cx - 70, 14));
+    drawDiagramLabel(canvas, 'কোমর', const Offset(cx - 70, 196));
+    drawNumberedPoint(canvas, const Offset(cx - 30, 20), 1);
+    drawNumberedPoint(canvas, const Offset(cx - 24, 110), 2);
+    drawNumberedPoint(canvas, const Offset(cx - 26, 200), 3);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+// ---------------------------------------------------------------------------
+// প্লিট — নাইফ প্লিটের ভাঁজ: দেখা যায় ১ ভাগ, লুকানো ২ ভাগ।
+// ---------------------------------------------------------------------------
+
+/// নাইফ প্লিটের ওপর থেকে দেখা ছবি — ৩ ভাঁজ, মাঝখানেরটা লুকানো।
+class PleatDiagram extends StatelessWidget {
+  const PleatDiagram({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      height: 200,
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: Theme.of(context).dividerColor),
+      ),
+      child: CustomPaint(painter: _PleatPainter()),
+    );
+  }
+}
+
+class _PleatPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final ink = Paint()
+      ..color = AppTheme.ink
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+    final cobalt = Paint()
+      ..color = AppTheme.cobalt
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+
+    // তিনটি প্লিট — প্রতিটিতে দেখা যায় ১ ভাগ, লুকানো ২ ভাগ।
+    const startX = 40.0;
+    const foldWidth = 60.0;
+    for (var i = 0; i < 3; i++) {
+      final x = startX + i * (foldWidth + 20);
+      // ভাঁজের আকৃতি: আয়তক্ষেত্রের মতো, ভেতরে লুকানো ভাঁজের ড্যাশ রেখা।
+      canvas.drawRect(Rect.fromLTWH(x, 40, foldWidth, 100), ink);
+      canvas.drawPath(
+        _dashedLine(Offset(x + foldWidth / 3, 40), Offset(x + foldWidth / 3, 140)),
+        cobalt,
+      );
+      canvas.drawPath(
+        _dashedLine(
+          Offset(x + foldWidth * 2 / 3, 40),
+          Offset(x + foldWidth * 2 / 3, 140),
+        ),
+        cobalt,
+      );
+      drawDiagramLabel(canvas, '১ ভাগ দেখা যায়', Offset(x, 150));
+    }
+    drawDiagramLabel(canvas, 'নাইফ প্লিট: কাপড় = তৈরি প্রস্থ × ৩', const Offset(40, 12));
+    drawDiagramLabel(canvas, 'ড্যাশ = লুকানো ভাঁজ', const Offset(40, 176));
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+// ---------------------------------------------------------------------------
+// স্কার্টের ড্রয়িং — এ-লাইন স্কার্ট: কোমর, নিতম্ব, হেম, ডার্ট।
+// ---------------------------------------------------------------------------
+
+/// এ-লাইন স্কার্টের ছবি — কোয়ার্টার কোমর, নিতম্ব, হেম আর ডার্ট দেখায়।
+class SkirtDrawing extends StatelessWidget {
+  final double quarterWaist;
+  final double quarterHip;
+  final double aLineHem;
+  final double length;
+
+  const SkirtDrawing({
+    super.key,
+    required this.quarterWaist,
+    required this.quarterHip,
+    required this.aLineHem,
+    required this.length,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      height: 300,
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: Theme.of(context).dividerColor),
+      ),
+      child: CustomPaint(
+        painter: _SkirtPainter(
+          quarterWaist: quarterWaist,
+          quarterHip: quarterHip,
+          aLineHem: aLineHem,
+          length: length,
+        ),
+      ),
+    );
+  }
+}
+
+class _SkirtPainter extends CustomPainter {
+  final double quarterWaist;
+  final double quarterHip;
+  final double aLineHem;
+  final double length;
+
+  _SkirtPainter({
+    required this.quarterWaist,
+    required this.quarterHip,
+    required this.aLineHem,
+    required this.length,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // দৈর্ঘ্য অনুযায়ী স্কেল — ছবি ৩০০ পিক্সেলের মধ্যে ধরাতে।
+    final scale = (240 / length).clamp(0.5, 20.0);
+    final widthScale = (size.width * 0.55 / (aLineHem * 2)).clamp(0.5, 20.0);
+    final s = scale < widthScale ? scale : widthScale;
+    final cx = size.width / 2;
+    const topY = 30.0;
+
+    Offset p(double x, double y) => Offset(cx + x * s, topY + y * s);
+
+    final ink = Paint()
+      ..color = AppTheme.ink
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+    final cobalt = Paint()
+      ..color = AppTheme.cobalt
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+    final vermilion = Paint()
+      ..color = AppTheme.vermilion
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+
+    // স্কার্টের আকৃতি: কোমর (ওপরে সরু) → নিতম্ব → হেম (নিচে ছড়ানো)।
+    final outline = Path()
+      ..moveTo(p(-quarterWaist, 0).dx, p(-quarterWaist, 0).dy)
+      ..lineTo(p(quarterWaist, 0).dx, p(quarterWaist, 0).dy)
+      ..lineTo(p(aLineHem, length).dx, p(aLineHem, length).dy)
+      ..lineTo(p(-aLineHem, length).dx, p(-aLineHem, length).dy)
+      ..close();
+    canvas.drawPath(outline, ink);
+    // নিতম্বের রেখা — কোমর থেকে দৈর্ঘ্যের এক-তৃতীয়াংশ নিচে।
+    final hipY = length / 3;
+    canvas.drawPath(
+      _dashedLine(p(-quarterHip, hipY), p(quarterHip, hipY)),
+      cobalt,
+    );
+    // ডার্ট: কোমরের মাঝখানে দুটি ছোট ত্রিভুজ।
+    for (final dx in [-quarterWaist / 2, quarterWaist / 2]) {
+      final dart = Path()
+        ..moveTo(p(dx - 0.75, 0).dx, p(dx - 0.75, 0).dy)
+        ..lineTo(p(dx + 0.75, 0).dx, p(dx + 0.75, 0).dy)
+        ..lineTo(p(dx, hipY * 0.7).dx, p(dx, hipY * 0.7).dy)
+        ..close();
+      canvas.drawPath(dart, vermilion);
+    }
+
+    drawDiagramLabel(canvas, 'কোমর', Offset(cx + quarterWaist * s + 8, topY - 4));
+    drawDiagramLabel(canvas, 'নিতম্ব', Offset(cx + quarterHip * s + 8, topY + hipY * s - 4));
+    drawDiagramLabel(canvas, 'হেম (এ-লাইন)', Offset(cx + aLineHem * s + 8, topY + length * s - 4));
+    drawDiagramLabel(canvas, 'ডার্ট', Offset(cx - quarterWaist * s - 44, topY + 4));
+  }
+
+  @override
+  bool shouldRepaint(covariant _SkirtPainter oldDelegate) {
+    return oldDelegate.quarterWaist != quarterWaist ||
+        oldDelegate.quarterHip != quarterHip ||
+        oldDelegate.aLineHem != aLineHem ||
+        oldDelegate.length != length;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// CAD ওয়ার্কফ্লো — বায়ার স্পেক থেকে কাটিং পর্যন্ত ৫টি ধাপের বাক্স।
+// ---------------------------------------------------------------------------
+
+/// CAD-এর কাজের ধাপগুলোর ছবি — ৫টি বাক্স, তীর দিয়ে জোড়া।
+class CadWorkflowDiagram extends StatelessWidget {
+  const CadWorkflowDiagram({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      height: 280,
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: Theme.of(context).dividerColor),
+      ),
+      child: CustomPaint(painter: _CadWorkflowPainter()),
+    );
+  }
+}
+
+class _CadWorkflowPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final ink = Paint()
+      ..color = AppTheme.ink
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+    final cobaltFill = Paint()
+      ..color = AppTheme.cobalt
+      ..style = PaintingStyle.fill;
+
+    const steps = [
+      '১. বায়ার স্পেক',
+      '২. ডিজিটাল প্যাটার্ন',
+      '৩. গ্রেডিং',
+      '৪. মার্কার',
+      '৫. কাটিং',
+    ];
+    const boxWidth = 220.0;
+    const boxHeight = 34.0;
+    const startX = 40.0;
+    const startY = 16.0;
+    const gap = 14.0;
+
+    for (var i = 0; i < steps.length; i++) {
+      final y = startY + i * (boxHeight + gap);
+      final rect = Rect.fromLTWH(startX, y, boxWidth, boxHeight);
+      canvas.drawRect(rect, ink);
+      drawDiagramLabel(canvas, steps[i], Offset(startX + 12, y + 10));
+      drawNumberedPoint(canvas, Offset(startX + boxWidth + 22, y + 17), i + 1);
+      if (i < steps.length - 1) {
+        // নিচের বাক্সের দিকে তীর।
+        final arrowX = startX + boxWidth / 2;
+        canvas.drawLine(
+          Offset(arrowX, y + boxHeight),
+          Offset(arrowX, y + boxHeight + gap - 4),
+          cobaltFill,
+        );
+      }
+    }
+    drawDiagramLabel(
+      canvas,
+      'ভুল হলে আগের ধাপে ফিরে ঠিক করা যায়',
+      const Offset(40, 258),
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}

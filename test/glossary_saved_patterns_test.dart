@@ -9,6 +9,30 @@ void main() {
       expect(glossaryEntries.length, greaterThanOrEqualTo(60));
     });
 
+    test('v1.2.0: at least 100 terms — নতুন অ্যাডভান্সড ও CAD শব্দসহ', () {
+      expect(glossaryEntries.length, greaterThanOrEqualTo(100));
+    });
+
+    test('v1.2.0: নতুন CAD ও অ্যাডভান্সড শব্দ খুঁজে পাওয়া যায়', () {
+      expect(
+        searchGlossary('Tech Pack').any((e) => e.en == 'Tech Pack'),
+        isTrue,
+      );
+      expect(
+        searchGlossary('Grade Rule Table').any((e) => e.en == 'Grade Rule Table'),
+        isTrue,
+      );
+      expect(
+        searchGlossary('Dart Manipulation')
+            .any((e) => e.en == 'Dart Manipulation'),
+        isTrue,
+      );
+      expect(
+        searchGlossary('A-line Skirt').any((e) => e.en == 'A-line Skirt'),
+        isTrue,
+      );
+    });
+
     test('no duplicate English terms', () {
       final seen = <String>{};
       for (final entry in glossaryEntries) {

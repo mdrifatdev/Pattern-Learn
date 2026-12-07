@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../core/advanced.dart';
 import '../core/bodice.dart';
 import '../core/consumption.dart';
 import '../core/kurta.dart';
 import '../core/measurements.dart';
 import '../core/share_text.dart';
+import '../core/skirt.dart';
 import '../core/sleeve.dart';
 import '../core/trouser.dart';
 import '../data/lessons.dart';
@@ -1150,6 +1152,688 @@ class _ConsumptionCalculatorSectionState
           ),
         ],
       ],
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// v1.2.0 — অ্যাডভান্সড, স্কার্ট, সঙ্কোচন, প্লিট ও মার্কার ক্যালকুলেটর
+// ---------------------------------------------------------------------------
+
+/// স্কার্ট ক্যালকুলেটর — লেভেল ৯ আর ক্যালকুলেটর ট্যাব দুই জায়গাতেই
+/// ব্যবহৃত হয়। [calculateSkirt] দিয়ে লাইভ হিসাব করে।
+class SkirtCalculatorSection extends StatefulWidget {
+  const SkirtCalculatorSection({super.key});
+
+  @override
+  State<SkirtCalculatorSection> createState() =>
+      _SkirtCalculatorSectionState();
+}
+
+class _SkirtCalculatorSectionState extends State<SkirtCalculatorSection> {
+  final TextEditingController _waistController =
+      TextEditingController(text: '30');
+  final TextEditingController _hipController =
+      TextEditingController(text: '40');
+  final TextEditingController _lengthController =
+      TextEditingController(text: '22');
+  SkirtDraft? _draft;
+  String? _waistError;
+  String? _hipError;
+  String? _lengthError;
+
+  @override
+  void initState() {
+    super.initState();
+    _recompute();
+  }
+
+  @override
+  void dispose() {
+    _waistController.dispose();
+    _hipController.dispose();
+    _lengthController.dispose();
+    super.dispose();
+  }
+
+  void _recompute() {
+    final waist = double.tryParse(_waistController.text.trim());
+    final hip = double.tryParse(_hipController.text.trim());
+    final length = double.tryParse(_lengthController.text.trim());
+    setState(() {
+      _waistError = waist == null
+          ? 'কোমরের মাপ সংখ্যায় লিখুন।'
+          : validateMeasurement('waist', waist);
+      _hipError = hip == null
+          ? 'নিতম্বের মাপ সংখ্যায় লিখুন।'
+          : validateMeasurement('hip', hip);
+      _lengthError = length == null
+          ? 'দৈর্ঘ্য সংখ্যায় লিখুন।'
+          : (length <= 0 || length > 40
+              ? 'স্কার্টের দৈর্ঘ্য ০ থেকে ৪০"-এর মধ্যে হতে হবে।'
+              : null);
+      if (_waistError == null &&
+          _hipError == null &&
+          _lengthError == null &&
+          hip! > waist!) {
+        _draft = calculateSkirt(
+          SkirtInput(waist: waist, hip: hip, length: length!),
+        );
+      } else {
+        _draft = null;
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'কোমর ৩০", নিতম্ব ৪০", দৈর্ঘ্য ২২" হলে কোয়ার্টার কোমর ৮", '
+          'কোয়ার্টার নিতম্ব ১১", এ-লাইন হেম ১৪" হয়।',
+          style: TextStyle(fontSize: 14),
+        ),
+        const SizedBox(height: 12),
+        InchField(
+          label: 'কোমর (Waist)',
+          controller: _waistController,
+          errorText: _waistError,
+          onChanged: (_) => _recompute(),
+        ),
+        const SizedBox(height: 12),
+        InchField(
+          label: 'নিতম্ব (Hip)',
+          controller: _hipController,
+          errorText: _hipError,
+          onChanged: (_) => _recompute(),
+        ),
+        const SizedBox(height: 12),
+        InchField(
+          label: 'স্কার্টের দৈর্ঘ্য (Length)',
+          controller: _lengthController,
+          errorText: _lengthError,
+          onChanged: (_) => _recompute(),
+        ),
+        if (_draft != null) ...[
+          const SizedBox(height: 8),
+          SkirtDrawing(
+            quarterWaist: _draft!.quarterWaist,
+            quarterHip: _draft!.quarterHip,
+            aLineHem: _draft!.aLineHem,
+            length: double.parse(_lengthController.text.trim()),
+          ),
+          const SizedBox(height: 8),
+          ResultRow(
+            label: 'কোয়ার্টার কোমর — কোমর ÷ ৪ + ০.৫',
+            value: '${fmt(_draft!.quarterWaist)}"',
+          ),
+          ResultRow(
+            label: 'কোয়ার্টার নিতম্ব — নিতম্ব ÷ ৪ + ১',
+            value: '${fmt(_draft!.quarterHip)}"',
+          ),
+          ResultRow(
+            label: 'এ-লাইন হেম — কোয়ার্টার নিতম্ব + ৩',
+            value: '${fmt(_draft!.aLineHem)}"',
+          ),
+          ResultRow(
+            label: 'ডার্ট মোট (২টি ডার্টে ${fmt(_draft!.dartEach)}" করে)',
+            value: '${fmt(_draft!.dartIntake)}"',
+          ),
+          ResultRow(
+            label: 'স্কার্টের ক্ষেত্রফল',
+            value:
+                '${fmt(skirtArea(double.parse(_lengthController.text.trim()), _draft!.quarterWaist, _draft!.aLineHem))} বর্গ ইঞ্চি',
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// সঙ্কোচন (Shrinkage) ক্যালকুলেটর — তৈরি মাপ পেতে কত লম্বা কাটতে হবে।
+class ShrinkageCalculatorSection extends StatefulWidget {
+  const ShrinkageCalculatorSection({super.key});
+
+  @override
+  State<ShrinkageCalculatorSection> createState() =>
+      _ShrinkageCalculatorSectionState();
+}
+
+class _ShrinkageCalculatorSectionState
+    extends State<ShrinkageCalculatorSection> {
+  final TextEditingController _finishedController =
+      TextEditingController(text: '30');
+  final TextEditingController _shrinkageController =
+      TextEditingController(text: '3');
+  double? _cutLength;
+  String? _finishedError;
+  String? _shrinkageError;
+
+  @override
+  void initState() {
+    super.initState();
+    _recompute();
+  }
+
+  @override
+  void dispose() {
+    _finishedController.dispose();
+    _shrinkageController.dispose();
+    super.dispose();
+  }
+
+  void _recompute() {
+    final finished = double.tryParse(_finishedController.text.trim());
+    final shrinkage = double.tryParse(_shrinkageController.text.trim());
+    setState(() {
+      _finishedError = finished == null
+          ? 'তৈরি দৈর্ঘ্য সংখ্যায় লিখুন।'
+          : (finished <= 0
+              ? 'তৈরি দৈর্ঘ্য ০-এর বেশি হতে হবে।'
+              : null);
+      _shrinkageError = shrinkage == null
+          ? 'সঙ্কোচনের হার সংখ্যায় লিখুন।'
+          : (shrinkage < 0 || shrinkage >= 100
+              ? 'সঙ্কোচনের হার ০ থেকে ১০০-এর মধ্যে হতে হবে।'
+              : null);
+      if (_finishedError == null && _shrinkageError == null) {
+        _cutLength = cutLengthWithShrinkage(finished!, shrinkage!);
+      } else {
+        _cutLength = null;
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'সুতি কাপড়ে সঙ্কোচন ৩–৫%, পলিয়েস্টারে ০–১%। তৈরি ৩০", সঙ্কোচন ৩% '
+          'হলে কাটতে হবে ৩০.৯৩"।',
+          style: TextStyle(fontSize: 14),
+        ),
+        const SizedBox(height: 12),
+        InchField(
+          label: 'তৈরি দৈর্ঘ্য (Finished Length)',
+          controller: _finishedController,
+          errorText: _finishedError,
+          onChanged: (_) => _recompute(),
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          controller: _shrinkageController,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: InputDecoration(
+            labelText: 'সঙ্কোচনের হার (Shrinkage)',
+            suffixText: '%',
+            errorText: _shrinkageError,
+            border: const OutlineInputBorder(),
+          ),
+          onChanged: (_) => _recompute(),
+        ),
+        if (_cutLength != null) ...[
+          const SizedBox(height: 8),
+          ResultRow(
+            label: 'কাটতে হবে — তৈরি ÷ (১ − সঙ্কোচন%)',
+            value: '${fmt(_cutLength!)}"',
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// প্লিট ও গ্যাদার ক্যালকুলেটর — তৈরি প্রস্থের জন্য কত কাপড় লাগবে।
+class PleatCalculatorSection extends StatefulWidget {
+  const PleatCalculatorSection({super.key});
+
+  @override
+  State<PleatCalculatorSection> createState() =>
+      _PleatCalculatorSectionState();
+}
+
+class _PleatCalculatorSectionState extends State<PleatCalculatorSection> {
+  final TextEditingController _widthController =
+      TextEditingController(text: '20');
+  PleatType _type = PleatType.knife;
+  double? _needed;
+  String? _widthError;
+
+  @override
+  void initState() {
+    super.initState();
+    _recompute();
+  }
+
+  @override
+  void dispose() {
+    _widthController.dispose();
+    super.dispose();
+  }
+
+  void _recompute() {
+    final width = double.tryParse(_widthController.text.trim());
+    setState(() {
+      _widthError = width == null
+          ? 'তৈরি প্রস্থ সংখ্যায় লিখুন।'
+          : (width <= 0 ? 'তৈরি প্রস্থ ০-এর বেশি হতে হবে।' : null);
+      if (_widthError == null) {
+        _needed = pleatFabricNeeded(width!, _type);
+      } else {
+        _needed = null;
+      }
+    });
+  }
+
+  String get _typeLabel => switch (_type) {
+    PleatType.knife => 'নাইফ প্লিট — তৈরি প্রস্থ × ৩',
+    PleatType.box => 'বক্স প্লিট — তৈরি প্রস্থ × ৩',
+    PleatType.gather => 'গ্যাদার — তৈরি প্রস্থ × ২.৫',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'তৈরি প্রস্থ ২০" হলে নাইফ বা বক্স প্লিটে ৬০", গ্যাদারে ৫০" কাপড় লাগে।',
+          style: TextStyle(fontSize: 14),
+        ),
+        const SizedBox(height: 12),
+        DropdownButtonFormField<PleatType>(
+          initialValue: _type,
+          decoration: const InputDecoration(
+            labelText: 'প্লিটের ধরন',
+            border: OutlineInputBorder(),
+          ),
+          items: const [
+            DropdownMenuItem(
+              value: PleatType.knife,
+              child: Text('নাইফ প্লিট (Knife Pleat)'),
+            ),
+            DropdownMenuItem(
+              value: PleatType.box,
+              child: Text('বক্স প্লিট (Box Pleat)'),
+            ),
+            DropdownMenuItem(
+              value: PleatType.gather,
+              child: Text('গ্যাদার (Gather)'),
+            ),
+          ],
+          onChanged: (value) {
+            if (value != null) {
+              setState(() {
+                _type = value;
+                _recompute();
+              });
+            }
+          },
+        ),
+        const SizedBox(height: 12),
+        InchField(
+          label: 'তৈরি প্রস্থ (Finished Width)',
+          controller: _widthController,
+          errorText: _widthError,
+          onChanged: (_) => _recompute(),
+        ),
+        if (_needed != null) ...[
+          const SizedBox(height: 8),
+          ResultRow(label: _typeLabel, value: '${fmt(_needed!)}"'),
+        ],
+      ],
+    );
+  }
+}
+
+/// মার্কার এফিশিয়েন্সি ক্যালকুলেটর — কাপড়ের কত শতাংশ ব্যবহার হলো।
+class MarkerCalculatorSection extends StatefulWidget {
+  const MarkerCalculatorSection({super.key});
+
+  @override
+  State<MarkerCalculatorSection> createState() =>
+      _MarkerCalculatorSectionState();
+}
+
+class _MarkerCalculatorSectionState extends State<MarkerCalculatorSection> {
+  final TextEditingController _patternController =
+      TextEditingController(text: '1200');
+  final TextEditingController _markerController =
+      TextEditingController(text: '1500');
+  double? _efficiency;
+  String? _patternError;
+  String? _markerError;
+
+  @override
+  void initState() {
+    super.initState();
+    _recompute();
+  }
+
+  @override
+  void dispose() {
+    _patternController.dispose();
+    _markerController.dispose();
+    super.dispose();
+  }
+
+  void _recompute() {
+    final pattern = double.tryParse(_patternController.text.trim());
+    final marker = double.tryParse(_markerController.text.trim());
+    setState(() {
+      _patternError = pattern == null
+          ? 'প্যাটার্নের ক্ষেত্রফল সংখ্যায় লিখুন।'
+          : (pattern <= 0 ? 'ক্ষেত্রফল ০-এর বেশি হতে হবে।' : null);
+      _markerError = marker == null
+          ? 'মার্কারের ক্ষেত্রফল সংখ্যায় লিখুন।'
+          : (marker <= 0 ? 'ক্ষেত্রফল ০-এর বেশি হতে হবে।' : null);
+      if (_patternError == null &&
+          _markerError == null &&
+          pattern! <= marker!) {
+        _efficiency = markerEfficiency(pattern, marker);
+      } else {
+        _efficiency = null;
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'টুকরো ১২০০, মার্কার ১৫০০ হলে এফিশিয়েন্সি ৮০% — বাকি ২০% কাপড় নষ্ট।',
+          style: TextStyle(fontSize: 14),
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          controller: _patternController,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: InputDecoration(
+            labelText: 'প্যাটার্নের মোট ক্ষেত্রফল',
+            suffixText: 'বর্গ ইঞ্চি',
+            errorText: _patternError,
+            border: const OutlineInputBorder(),
+          ),
+          onChanged: (_) => _recompute(),
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          controller: _markerController,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: InputDecoration(
+            labelText: 'মার্কারের ক্ষেত্রফল',
+            suffixText: 'বর্গ ইঞ্চি',
+            errorText: _markerError,
+            border: const OutlineInputBorder(),
+          ),
+          onChanged: (_) => _recompute(),
+        ),
+        if (_efficiency != null) ...[
+          const SizedBox(height: 8),
+          ResultRow(
+            label: 'মার্কার এফিশিয়েন্সি',
+            value: '${fmt(_efficiency!)}%',
+          ),
+          ResultRow(
+            label: 'নষ্ট কাপড়',
+            value: '${fmt(100 - _efficiency!)}%',
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// কলার ও হাতার ভ্যারিয়েশন ক্যালকুলেটর — ধরন বদলে হিসাব দেখায়।
+class VariationCalculatorSection extends StatefulWidget {
+  const VariationCalculatorSection({super.key});
+
+  @override
+  State<VariationCalculatorSection> createState() =>
+      _VariationCalculatorSectionState();
+}
+
+class _VariationCalculatorSectionState
+    extends State<VariationCalculatorSection> {
+  final TextEditingController _neckController =
+      TextEditingController(text: '15');
+  final TextEditingController _armholeController =
+      TextEditingController(text: '18');
+  CollarType _collarType = CollarType.shirt;
+  SleeveType _sleeveType = SleeveType.basic;
+  CollarDraft? _collar;
+  SleeveVariation? _sleeve;
+  String? _neckError;
+  String? _armholeError;
+
+  @override
+  void initState() {
+    super.initState();
+    _recompute();
+  }
+
+  @override
+  void dispose() {
+    _neckController.dispose();
+    _armholeController.dispose();
+    super.dispose();
+  }
+
+  void _recompute() {
+    final neck = double.tryParse(_neckController.text.trim());
+    final armhole = double.tryParse(_armholeController.text.trim());
+    setState(() {
+      _neckError = neck == null
+          ? 'গলার মাপ সংখ্যায় লিখুন।'
+          : validateMeasurement('neck', neck);
+      _armholeError = armhole == null
+          ? 'আর্মহোলের পরিধি সংখ্যায় লিখুন।'
+          : validateMeasurement('armholeCirc', armhole);
+      _collar = _neckError == null
+          ? calculateCollar(neck!, _collarType)
+          : null;
+      _sleeve = _armholeError == null
+          ? calculateSleeveVariation(armhole!, _sleeveType)
+          : null;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'গলা ১৫" হলে শার্ট কলার ১৬" × ৩.৫", পিটার প্যান ১৬" × ২", '
+          'স্ট্যান্ড ১৫.৫" × ১.৫"। আর্মহোল ১৮" হলে পাফ হাতার ক্যাপ ৬", '
+          'প্রস্থ ১৩"।',
+          style: TextStyle(fontSize: 14),
+        ),
+        const SizedBox(height: 12),
+        DropdownButtonFormField<CollarType>(
+          initialValue: _collarType,
+          decoration: const InputDecoration(
+            labelText: 'কলারের ধরন',
+            border: OutlineInputBorder(),
+          ),
+          items: const [
+            DropdownMenuItem(
+              value: CollarType.shirt,
+              child: Text('শার্ট কলার'),
+            ),
+            DropdownMenuItem(
+              value: CollarType.peterPan,
+              child: Text('পিটার প্যান কলার'),
+            ),
+            DropdownMenuItem(
+              value: CollarType.stand,
+              child: Text('স্ট্যান্ড / ম্যান্ডারিন কলার'),
+            ),
+            DropdownMenuItem(
+              value: CollarType.shawl,
+              child: Text('শাল কলার'),
+            ),
+          ],
+          onChanged: (value) {
+            if (value != null) {
+              setState(() {
+                _collarType = value;
+                _recompute();
+              });
+            }
+          },
+        ),
+        const SizedBox(height: 12),
+        InchField(
+          label: 'গলা (Neck)',
+          controller: _neckController,
+          errorText: _neckError,
+          onChanged: (_) => _recompute(),
+        ),
+        if (_collar != null) ...[
+          const SizedBox(height: 8),
+          ResultRow(
+            label: 'কলারের দৈর্ঘ্য',
+            value: '${fmt(_collar!.length)}"',
+          ),
+          ResultRow(
+            label: 'কলারের প্রস্থ / উচ্চতা',
+            value: '${fmt(_collar!.width)}"',
+          ),
+        ],
+        const SizedBox(height: 16),
+        DropdownButtonFormField<SleeveType>(
+          initialValue: _sleeveType,
+          decoration: const InputDecoration(
+            labelText: 'হাতার ধরন',
+            border: OutlineInputBorder(),
+          ),
+          items: const [
+            DropdownMenuItem(
+              value: SleeveType.basic,
+              child: Text('সাধারণ হাতা'),
+            ),
+            DropdownMenuItem(
+              value: SleeveType.puff,
+              child: Text('পাফ হাতা'),
+            ),
+            DropdownMenuItem(
+              value: SleeveType.bell,
+              child: Text('বেল হাতা'),
+            ),
+            DropdownMenuItem(
+              value: SleeveType.raglan,
+              child: Text('রাগলান হাতা'),
+            ),
+          ],
+          onChanged: (value) {
+            if (value != null) {
+              setState(() {
+                _sleeveType = value;
+                _recompute();
+              });
+            }
+          },
+        ),
+        const SizedBox(height: 12),
+        InchField(
+          label: 'আর্মহোলের পরিধি (Armhole Circ)',
+          controller: _armholeController,
+          errorText: _armholeError,
+          onChanged: (_) => _recompute(),
+        ),
+        if (_sleeve != null) ...[
+          const SizedBox(height: 8),
+          ResultRow(
+            label: 'ক্যাপের উচ্চতা',
+            value: '${fmt(_sleeve!.capHeight)}"',
+          ),
+          ResultRow(
+            label: 'হাতার প্রস্থ (বাইসেপ)',
+            value: '${fmt(_sleeve!.sleeveWidth)}"',
+          ),
+          ResultRow(
+            label: 'কাফের প্রস্থ',
+            value: '${fmt(_sleeve!.cuffWidth)}"',
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// অ্যাডভান্সড গ্রেডিং (Point Grading) — পয়েন্টের টেবিল দেখায়।
+class AdvancedGradingSection extends StatelessWidget {
+  const AdvancedGradingSection({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    const sizes = ['S', 'M', 'L', 'XL', 'XXL'];
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(8),
+        child: Table(
+          border: TableBorder.all(color: Colors.grey),
+          children: [
+            const TableRow(
+              decoration: BoxDecoration(color: Color(0xFFE3EBFB)),
+              children: [
+                _Cell('সাইজ', bold: true),
+                _Cell('গলার প্রস্থ', bold: true),
+                _Cell('কাঁধ', bold: true),
+                _Cell('আর্মহোলের গভীরতা', bold: true),
+                _Cell('পেছনের দৈর্ঘ্য', bold: true),
+              ],
+            ),
+            for (final size in sizes)
+              TableRow(
+                decoration: size == 'M'
+                    ? const BoxDecoration(color: Color(0xFFF0EDE6))
+                    : null,
+                children: [
+                  _Cell(size, bold: true),
+                  _Cell(
+                    '${fmt(gradeAdvanced(advancedBaseM, size).neckWidth)}"',
+                  ),
+                  _Cell(
+                    '${fmt(gradeAdvanced(advancedBaseM, size).shoulderLength)}"',
+                  ),
+                  _Cell(
+                    '${fmt(gradeAdvanced(advancedBaseM, size).armholeDepth)}"',
+                  ),
+                  _Cell(
+                    '${fmt(gradeAdvanced(advancedBaseM, size).backLength)}"',
+                  ),
+                ],
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Cell extends StatelessWidget {
+  final String text;
+  final bool bold;
+
+  const _Cell(this.text, {this.bold = false});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(8),
+      child: Text(
+        text,
+        textAlign: TextAlign.center,
+        style: TextStyle(fontWeight: bold ? FontWeight.bold : null),
+      ),
     );
   }
 }

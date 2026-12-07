@@ -30,7 +30,7 @@ class PatternLearnApp extends StatelessWidget {
   }
 }
 
-/// ৭টি লেভেলের তথ্য।
+/// ১০টি লেভেলের তথ্য।
 class LevelInfo {
   final String id;
   final String title;
@@ -78,6 +78,21 @@ const List<LevelInfo> levels = [
     id: 'level_7',
     title: 'লেভেল ৭ — ফিটিং ও সাধারণ ভুল (Fitting)',
     subtitle: '৮টি সাধারণ ফিটিং সমস্যার কারণ আর সমাধান।',
+  ),
+  LevelInfo(
+    id: 'level_8',
+    title: 'লেভেল ৮ — অ্যাডভান্সড ড্রাফটিং (Advanced Drafting)',
+    subtitle: 'ডার্ট সরানো, প্রিন্সেস সিম, কলার ও হাতার ভ্যারিয়েশন, প্লিট, সঙ্কোচন, মার্কার।',
+  ),
+  LevelInfo(
+    id: 'level_9',
+    title: 'লেভেল ৯ — স্কার্ট ও ড্রেস, শিশুদের পোশাক (Skirt & Dress)',
+    subtitle: 'স্কার্টের ড্রাফট, ড্রেস, শিশুদের পোশাকের নিয়ম ও নিরাপত্তা।',
+  ),
+  LevelInfo(
+    id: 'level_10',
+    title: 'লেভেল ১০ — গার্মেন্টস CAD (CAD)',
+    subtitle: 'কম্পিউটারে প্যাটার্ন — Gerber, Lectra, Optitex, Tukatech আর CAD ওয়ার্কফ্লো।',
   ),
 ];
 
