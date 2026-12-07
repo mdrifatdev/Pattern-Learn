@@ -33,7 +33,7 @@ class PatternLearnApp extends StatelessWidget {
   }
 }
 
-/// ১০টি লেভেলের তথ্য।
+/// ১১টি লেভেলের তথ্য।
 class LevelInfo {
   final String id;
   final String title;
@@ -96,6 +96,11 @@ const List<LevelInfo> levels = [
     id: 'level_10',
     title: 'লেভেল ১০ — গার্মেন্টস CAD (CAD)',
     subtitle: 'কম্পিউটারে প্যাটার্ন — Gerber, Lectra, Optitex, Tukatech আর CAD ওয়ার্কফ্লো।',
+  ),
+  LevelInfo(
+    id: 'level_11',
+    title: 'লেভেল ১১ — CAD প্র্যাকটিকাল (CAD Practical)',
+    subtitle: 'সফটওয়্যারের ধাপ, CAD বডিস, গ্রেড রুল টেবিল, মার্কার, বায়ার স্পেক, স্যাম্পল অ্যাপ্রুভাল, DXF চেকলিস্ট।',
   ),
 ];
 

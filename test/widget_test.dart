@@ -30,7 +30,7 @@ void main() {
         findsOneWidget);
     // অগ্রগতি: এখনো কোনো লেভেল শেষ হয়নি — নিচে স্ক্রল করার আগেই দেখি,
     // কারণ ListView অনেক নিচে গেলে ওপরের হেডার ট্রি থেকে সরে যায়।
-    expect(find.text('0/10 লেভেল সম্পন্ন'), findsOneWidget);
+    expect(find.text('0/11 লেভেল সম্পন্ন'), findsOneWidget);
     // ৪ নম্বর কার্ডটি প্রথমে ভিউপোর্টের নিচে থাকে — স্ক্রল করে দেখি।
     await tester.scrollUntilVisible(
       find.text('লেভেল ৪ — হাতা ও শার্ট (Sleeve & Shirt)'),
