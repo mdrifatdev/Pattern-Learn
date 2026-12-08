@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/projects.dart';
 import '../data/projects.dart';
+import '../services/progress_store.dart';
 import 'lesson_widgets.dart';
 
 /// প্র্যাকটিস প্রজেক্টের পাতা — v1.3.0।
@@ -94,7 +95,8 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> {
   late List<bool> _done;
   bool _loading = true;
 
-  String get _keyPrefix => 'pl_project_${widget.project.id}_stage_';
+  String get _keyPrefix =>
+      '${ProgressStore.projectStageKeyPrefix}${widget.project.id}_stage_';
 
   @override
   void initState() {
@@ -131,6 +133,9 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> {
         return pantExampleDraftLines();
       case 'kurta':
         return kurtaExampleDraftLines();
+      case 'capstone':
+        // ক্যাপস্টোন পুরুষের শার্ট — শার্ট প্রজেক্টের একই মাপ ও ড্রাফট।
+        return shirtExampleDraftLines();
       default:
         return const [];
     }

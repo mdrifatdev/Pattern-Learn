@@ -12,7 +12,7 @@ void main() {
   testWidgets('হোমে লেভেল ১১-এর কার্ড দেখায়, প্রগ্রেস ০/১১', (tester) async {
     await tester.pumpWidget(const PatternLearnApp());
     await tester.pumpAndSettle();
-    expect(find.text('0/11 লেভেল সম্পন্ন'), findsOneWidget);
+    expect(find.text('0/12 লেভেল সম্পন্ন'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('লেভেল ১১ — CAD প্র্যাকটিকাল (CAD Practical)'),
       200,

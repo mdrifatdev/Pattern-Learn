@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'services/progress_store.dart';
 import 'theme.dart';
 import 'ui/calculators_page.dart';
+import 'ui/certificate_page.dart';
 import 'ui/final_exam_page.dart';
 import 'ui/glossary_page.dart';
 import 'ui/lesson_page.dart';
@@ -33,7 +34,7 @@ class PatternLearnApp extends StatelessWidget {
   }
 }
 
-/// ১১টি লেভেলের তথ্য।
+/// ১২টি লেভেলের তথ্য।
 class LevelInfo {
   final String id;
   final String title;
@@ -101,6 +102,11 @@ const List<LevelInfo> levels = [
     id: 'level_11',
     title: 'লেভেল ১১ — CAD প্র্যাকটিকাল (CAD Practical)',
     subtitle: 'সফটওয়্যারের ধাপ, CAD বডিস, গ্রেড রুল টেবিল, মার্কার, বায়ার স্পেক, স্যাম্পল অ্যাপ্রুভাল, DXF চেকলিস্ট।',
+  ),
+  LevelInfo(
+    id: 'level_12',
+    title: 'লেভেল ১২ — চাকরির প্রস্তুতি (Job Ready)',
+    subtitle: 'পোর্টফোলিও, ইন্টারভিউ প্রশ্নোত্তর, ফ্যাক্টরি ওয়ার্কফ্লো, ক্যাপস্টোন প্রজেক্ট, সার্টিফিকেট।',
   ),
 ];
 
@@ -246,6 +252,45 @@ class _HomePageState extends State<HomePage> {
                         SizedBox(height: 4),
                         Text(
                           'সব ১০টি লেভেল থেকে ২০টি প্রশ্ন — নিজেকে যাচাই করুন।',
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Card(
+          child: InkWell(
+            onTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const CertificatePage(),
+                ),
+              );
+            },
+            child: const Padding(
+              padding: EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  Icon(Icons.workspace_premium_outlined),
+                  SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'আমার সার্টিফিকেট',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        SizedBox(height: 4),
+                        Text(
+                          '১২টি লেভেল, ফাইনাল পরীক্ষা আর ক্যাপস্টোন — আপনার শেখার সারাংশ।',
                         ),
                       ],
                     ),

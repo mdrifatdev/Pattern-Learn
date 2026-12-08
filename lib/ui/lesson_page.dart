@@ -4,6 +4,7 @@ import 'glossary_page.dart';
 import 'level1_page.dart';
 import 'level10_page.dart';
 import 'level11_page.dart';
+import 'level12_page.dart';
 import 'level2_page.dart';
 import 'level3_page.dart';
 import 'level4_page.dart';
@@ -16,7 +17,7 @@ import 'level9_page.dart';
 /// লেসন পাতা — লেভেল আইডি অনুযায়ী সঠিক লেভেলের পাতা খোলে।
 ///
 /// আইডিগুলো ProgressStore.levelIds-এর সঙ্গে মিলিয়ে রাখা হয়েছে:
-/// 'level_1' থেকে 'level_11'।
+/// 'level_1' থেকে 'level_12'।
 class LessonPage extends StatelessWidget {
   /// লেভেলের আইডি, যেমন 'level_1'।
   final String levelId;
@@ -56,6 +57,8 @@ class LessonPage extends StatelessWidget {
         body = const Level10Page();
       case 'level_11':
         body = const Level11Page();
+      case 'level_12':
+        body = const Level12Page();
       default:
         body = const Center(
           child: Padding(

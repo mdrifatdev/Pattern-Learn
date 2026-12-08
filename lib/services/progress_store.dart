@@ -8,7 +8,7 @@ class ProgressStore {
   static const String _lessonPrefix = 'pl_lesson_complete_';
   static const String _quizPrefix = 'pl_quiz_best_';
 
-  /// এই অ্যাপের ১১টি লেভেলের আইডি।
+  /// এই অ্যাপের ১২টি লেভেলের আইডি।
   static const List<String> levelIds = [
     'level_1',
     'level_2',
@@ -21,7 +21,12 @@ class ProgressStore {
     'level_9',
     'level_10',
     'level_11',
+    'level_12',
   ];
+
+  /// প্রজেক্টের ধাপের চেকলিস্টের কী-র উপসর্গ —
+  /// 'pl_project_{id}_stage_{i}'। ProjectsPage-ও এটাই ব্যবহার করে।
+  static const String projectStageKeyPrefix = 'pl_project_';
 
   /// একটি লেসন শেষ হয়েছে বলে চিহ্নিত করে।
   Future<void> markLessonComplete(String levelId) async {
@@ -35,7 +40,7 @@ class ProgressStore {
     return prefs.getBool('$_lessonPrefix$levelId') ?? false;
   }
 
-  /// কতগুলো লেভেল শেষ হয়েছে (১১-এর মধ্যে)।
+  /// কতগুলো লেভেল শেষ হয়েছে (১২-এর মধ্যে)।
   Future<int> completedCount() async {
     final prefs = await SharedPreferences.getInstance();
     var count = 0;
@@ -45,6 +50,35 @@ class ProgressStore {
       }
     }
     return count;
+  }
+
+  /// কতগুলো কুইজে অন্তত একবার অংশ নেওয়া হয়েছে — সেরা স্কোর
+  /// ০-এর বেশি থাকা কুইজের সংখ্যা (সার্টিফিকেটের জন্য)।
+  Future<int> quizAttemptedCount() async {
+    final prefs = await SharedPreferences.getInstance();
+    var count = 0;
+    for (final key in prefs.getKeys()) {
+      if (key.startsWith(_quizPrefix)) {
+        if ((prefs.getInt(key) ?? 0) > 0) {
+          count++;
+        }
+      }
+    }
+    return count;
+  }
+
+  /// একটি প্রজেক্ট শেষ হয়েছে কি না — সব ধাপে টিক দেওয়া থাকলে।
+  ///
+  /// ধাপের কী ProjectsPage-এর মতোই: 'pl_project_{id}_stage_{i}'।
+  Future<bool> isProjectComplete(String projectId, int stageCount) async {
+    final prefs = await SharedPreferences.getInstance();
+    for (var i = 0; i < stageCount; i++) {
+      if (!(prefs.getBool('$projectStageKeyPrefix${projectId}_stage_$i') ??
+          false)) {
+        return false;
+      }
+    }
+    return true;
   }
 
   /// একটি লেসনের কুইজে সেরা স্কোর (ডিফল্ট ০)।

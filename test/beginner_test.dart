@@ -3,7 +3,7 @@ import 'package:patternlearn/data/beginner.dart';
 
 void main() {
   test('প্রতিটি লেভেলের বিগিনার-পরিচয় আছে', () {
-    for (var i = 1; i <= 11; i++) {
+    for (var i = 1; i <= 12; i++) {
       final intro = beginnerIntros['level_$i'];
       expect(intro, isNotNull, reason: 'level_$i-এর পরিচয় নেই');
       expect(intro!.whatYouWillLearn, isNotEmpty);
@@ -16,7 +16,7 @@ void main() {
   });
 
   test('প্রতিটি লেভেলে ৪টি বিগিনার-বাক্স আছে, সব ক্ষেত্র ভরা', () {
-    for (var i = 1; i <= 11; i++) {
+    for (var i = 1; i <= 12; i++) {
       final boxes = beginnerBoxes['level_$i'];
       expect(boxes, isNotNull, reason: 'level_$i-এর বাক্স নেই');
       expect(boxes!.length, 4, reason: 'level_$i-এ ৪টি বাক্স থাকতে হবে');
@@ -29,12 +29,12 @@ void main() {
         expect(box.glossaryTerms, isNotEmpty);
       }
     }
-    // মোট ৪৪টি বাক্স।
+    // মোট ৪৮টি বাক্স।
     final total = beginnerBoxes.values.fold<int>(
       0,
       (sum, boxes) => sum + boxes.length,
     );
-    expect(total, 44);
+    expect(total, 48);
   });
 
   test('বিগিনার-বাক্সের উদাহরণে সংখ্যা আছে', () {
