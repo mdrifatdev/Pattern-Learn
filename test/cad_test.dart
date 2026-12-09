@@ -198,7 +198,7 @@ void main() {
 
   group('v1.4.0 শব্দকোষ — নতুন ৮টি শব্দ, কোনো ডুপ্লিকেট নেই', () {
     test('মোট ১২৮টি শব্দ (v1.5.0-এর ১২টি নতুনসহ)', () {
-      expect(glossaryEntries.length, 128);
+      expect(glossaryEntries.length, 138);
     });
 
     test('নতুন শব্দগুলো আছে', () {

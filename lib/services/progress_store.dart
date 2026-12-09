@@ -28,6 +28,10 @@ class ProgressStore {
   /// 'pl_project_{id}_stage_{i}'। ProjectsPage-ও এটাই ব্যবহার করে।
   static const String projectStageKeyPrefix = 'pl_project_';
 
+  /// নিজে বানাও (DIY) গাইডের ধাপের চেকলিস্টের কী-র উপসর্গ —
+  /// 'pl_diy_{guideId}_step_{i}'। DiyPage এটাই ব্যবহার করে।
+  static const String diyStepKeyPrefix = 'pl_diy_';
+
   /// একটি লেসন শেষ হয়েছে বলে চিহ্নিত করে।
   Future<void> markLessonComplete(String levelId) async {
     final prefs = await SharedPreferences.getInstance();
@@ -75,6 +79,20 @@ class ProgressStore {
     for (var i = 0; i < stageCount; i++) {
       if (!(prefs.getBool('$projectStageKeyPrefix${projectId}_stage_$i') ??
           false)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  /// একটি নিজে বানাও (DIY) গাইড শেষ হয়েছে কি না — সব ধাপে টিক
+  /// দেওয়া থাকলে।
+  ///
+  /// ধাপের কী DiyPage-এর মতোই: 'pl_diy_{guideId}_step_{i}'।
+  Future<bool> isDiyComplete(String guideId, int stepCount) async {
+    final prefs = await SharedPreferences.getInstance();
+    for (var i = 0; i < stepCount; i++) {
+      if (!(prefs.getBool('$diyStepKeyPrefix${guideId}_step_$i') ?? false)) {
         return false;
       }
     }

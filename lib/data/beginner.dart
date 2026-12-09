@@ -141,7 +141,7 @@ const Map<String, BeginnerIntro> beginnerIntros = {
   ),
 };
 
-/// প্রতি লেভেলের বিগিনার-বাক্স — ৪টি করে, মোট ৪০টি।
+/// প্রতি লেভেলের বিগিনার-বাক্স — ৪টি করে, মোট ৪৮টি।
 const Map<String, List<BeginnerBox>> beginnerBoxes = {
   'level_1': [
     BeginnerBox(

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
+import 'data/diy.dart';
 import 'services/progress_store.dart';
 import 'theme.dart';
 import 'ui/calculators_page.dart';
 import 'ui/certificate_page.dart';
+import 'ui/diy_page.dart';
 import 'ui/final_exam_page.dart';
 import 'ui/glossary_page.dart';
 import 'ui/lesson_page.dart';
@@ -122,6 +124,7 @@ class _HomePageState extends State<HomePage> {
   int _tabIndex = 0;
   int _completed = 0;
   Set<String> _completedIds = {};
+  int _diyCompleted = 0;
 
   @override
   void initState() {
@@ -138,10 +141,17 @@ class _HomePageState extends State<HomePage> {
         ids.add(id);
       }
     }
+    var diyDone = 0;
+    for (final guide in diyGuides) {
+      if (await _store.isDiyComplete(guide.id, guide.steps.length)) {
+        diyDone++;
+      }
+    }
     if (!mounted) return;
     setState(() {
       _completed = count;
       _completedIds = ids;
+      _diyCompleted = diyDone;
     });
   }
 
@@ -223,6 +233,56 @@ class _HomePageState extends State<HomePage> {
         ),
         const SizedBox(height: 24),
         ...levels.map(_buildLevelCard),
+        Card(
+          child: InkWell(
+            onTap: () {
+              Navigator.of(context)
+                  .push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const DiyPage(),
+                    ),
+                  )
+                  .then((_) => _refreshProgress());
+            },
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  const Icon(Icons.checkroom_outlined),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'নিজে বানাও (Nije Banao)',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        const Text(
+                          'নিজের টি-শার্ট আর প্যান্ট নিজে বানান — কাপড় কেটে আর সেলাই করে, ধাপে ধাপে।',
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          '$_diyCompleted/${diyGuides.length} গাইড সম্পন্ন',
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Icon(Icons.chevron_right),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
         Card(
           child: InkWell(
             onTap: () {
