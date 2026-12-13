@@ -143,8 +143,8 @@ void main() {
       }
     });
 
-    test('শব্দকোষে ১৩৮টি শব্দ — ১০টি নতুন সেলাইয়ের শব্দসহ', () {
-      expect(glossaryEntries.length, 138);
+    test('শব্দকোষে ১৪৬টি শব্দ — v1.7.0-এর ৮টি নতুন শব্দসহ', () {
+      expect(glossaryEntries.length, 146);
       for (final term in [
         'জার্সি নিট',
         'রিব নিট',

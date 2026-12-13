@@ -114,6 +114,62 @@ class ProgressStore {
     }
   }
 
+  // --- প্র্যাকটিস ড্রিল (v1.7.0) ---
+
+  /// ড্রিলের সেরা স্কোরের কী-র উপসর্গ — 'pl_drill_best_{category}'।
+  static const String _drillBestPrefix = 'pl_drill_best_';
+
+  /// ড্রিলের সেরা ধারাবাহিক সঠিক উত্তরের (Streak) কী-র উপসর্গ।
+  static const String _drillStreakPrefix = 'pl_drill_streak_';
+
+  /// একটি ড্রিল বিভাগে সেরা স্কোর (ডিফল্ট ০)।
+  Future<int> drillBestScore(String category) async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getInt('$_drillBestPrefix$category') ?? 0;
+  }
+
+  /// একটি ড্রিল বিভাগে সেরা ধারাবাহিক সঠিক উত্তর (ডিফল্ট ০)।
+  Future<int> drillBestStreak(String category) async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getInt('$_drillStreakPrefix$category') ?? 0;
+  }
+
+  /// ড্রিলের ফল সংরক্ষণ করে — সেরা স্কোর/ধারাবাহিকতা বাড়লেই আপডেট হয়।
+  Future<void> saveDrillResult(String category, int score, int streak) async {
+    final prefs = await SharedPreferences.getInstance();
+    final bestScore = prefs.getInt('$_drillBestPrefix$category') ?? 0;
+    if (score > bestScore) {
+      await prefs.setInt('$_drillBestPrefix$category', score);
+    }
+    final bestStreak = prefs.getInt('$_drillStreakPrefix$category') ?? 0;
+    if (streak > bestStreak) {
+      await prefs.setInt('$_drillStreakPrefix$category', streak);
+    }
+  }
+
+  // --- ফ্ল্যাশকার্ড (v1.7.0) ---
+
+  /// "জানি" চিহ্নিত ফ্ল্যাশকার্ডের কী — কার্ডের পরিচয়ের তালিকা।
+  static const String _flashcardKnownKey = 'pl_flashcard_known';
+
+  /// "জানি" চিহ্নিত কার্ডগুলোর পরিচয়ের সেট।
+  Future<Set<String>> flashcardKnownKeys() async {
+    final prefs = await SharedPreferences.getInstance();
+    return (prefs.getStringList(_flashcardKnownKey) ?? const []).toSet();
+  }
+
+  /// একটি কার্ড "জানি" (true) বা "জানি না" (false) হিসেবে চিহ্নিত করে।
+  Future<void> setFlashcardKnown(String cardKey, bool known) async {
+    final prefs = await SharedPreferences.getInstance();
+    final keys = (prefs.getStringList(_flashcardKnownKey) ?? const []).toSet();
+    if (known) {
+      keys.add(cardKey);
+    } else {
+      keys.remove(cardKey);
+    }
+    await prefs.setStringList(_flashcardKnownKey, keys.toList());
+  }
+
   /// সব অগ্রগতি মুছে ফেলে।
   Future<void> clearAll() async {
     final prefs = await SharedPreferences.getInstance();

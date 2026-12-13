@@ -5,8 +5,13 @@ import 'services/progress_store.dart';
 import 'theme.dart';
 import 'ui/calculators_page.dart';
 import 'ui/certificate_page.dart';
+import 'ui/cheat_sheets_page.dart';
 import 'ui/diy_page.dart';
+import 'ui/drills_page.dart';
+import 'ui/factory_english_page.dart';
 import 'ui/final_exam_page.dart';
+import 'ui/flashcards_page.dart';
+import 'ui/garments_page.dart';
 import 'ui/glossary_page.dart';
 import 'ui/lesson_page.dart';
 import 'ui/library_page.dart';
@@ -283,6 +288,41 @@ class _HomePageState extends State<HomePage> {
           ),
         ),
         const SizedBox(height: 12),
+        _buildSectionCard(
+          icon: Icons.fitness_center_outlined,
+          title: 'প্র্যাকটিস ড্রিল (Practice Drills)',
+          subtitle:
+              'মাপ, গ্রেডিং আর মার্কারের হিসাবের অনুশীলন — উত্তর দিলেই সঙ্গে সঙ্গে ব্যাখ্যা।',
+          page: const DrillsPage(),
+        ),
+        _buildSectionCard(
+          icon: Icons.checkroom_outlined,
+          title: 'নতুন পোশাকের ড্রাফট',
+          subtitle:
+              'টি-শার্ট, পোলো, হুডি আর জিন্স প্যান্টের পূর্ণ ড্রাফট — ধাপে ধাপে।',
+          page: const GarmentsPage(),
+        ),
+        _buildSectionCard(
+          icon: Icons.computer_outlined,
+          title: 'CAD চিট শিট (Cheat Sheets)',
+          subtitle:
+              'Gerber, Lectra, Optitex, Tukatech — গুরুত্বপূর্ণ কমান্ড এক পাতায়।',
+          page: const CheatSheetsPage(),
+        ),
+        _buildSectionCard(
+          icon: Icons.style_outlined,
+          title: 'ফ্ল্যাশকার্ড (Flashcards)',
+          subtitle:
+              'শব্দকোষের সব শব্দ কার্ডে — ট্যাপ করে অর্থ দেখুন, জানি/জানি না চিহ্ন দিন।',
+          page: const FlashcardsPage(),
+        ),
+        _buildSectionCard(
+          icon: Icons.translate_outlined,
+          title: 'ফ্যাক্টরি ইংরেজি (Factory English)',
+          subtitle:
+              'বায়ার-মার্চেন্ডাইজারের সঙ্গে বলার লাইন আর ইমেইল লেখার টেমপ্লেট।',
+          page: const FactoryEnglishPage(),
+        ),
         Card(
           child: InkWell(
             onTap: () {
@@ -362,6 +402,53 @@ class _HomePageState extends State<HomePage> {
         ),
         const SizedBox(height: 12),
       ],
+    );
+  }
+
+  /// একটি সেকশনের কার্ড (v1.7.0) — ট্যাপ করলে সেই পাতা খোলে।
+  Widget _buildSectionCard({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required Widget page,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Card(
+        child: InkWell(
+          onTap: () {
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => page),
+            );
+          },
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                Icon(icon),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(subtitle),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.chevron_right),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 
