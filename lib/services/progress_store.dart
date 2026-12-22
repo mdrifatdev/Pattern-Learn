@@ -170,6 +170,29 @@ class ProgressStore {
     await prefs.setStringList(_flashcardKnownKey, keys.toList());
   }
 
+  // --- হাতে-কলমে শেখা (v1.8.0) ---
+
+  /// হাতে-কলমে মোডের সেরা স্কোরের কী-র উপসর্গ —
+  /// 'pl_handson_best_{modeId}' (যেমন draw_bodice, mistake,
+  /// order_cad_workflow)।
+  static const String _handsOnBestPrefix = 'pl_handson_best_';
+
+  /// একটি হাতে-কলমে মোডে সেরা স্কোর (ডিফল্ট ০)।
+  Future<int> handsOnBestScore(String modeId) async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getInt('$_handsOnBestPrefix$modeId') ?? 0;
+  }
+
+  /// হাতে-কলমে মোডের স্কোর সংরক্ষণ করে — আগের সেরা স্কোরের
+  /// চেয়ে বেশি হলেই আপডেট হয়।
+  Future<void> saveHandsOnScore(String modeId, int score) async {
+    final prefs = await SharedPreferences.getInstance();
+    final best = prefs.getInt('$_handsOnBestPrefix$modeId') ?? 0;
+    if (score > best) {
+      await prefs.setInt('$_handsOnBestPrefix$modeId', score);
+    }
+  }
+
   /// সব অগ্রগতি মুছে ফেলে।
   Future<void> clearAll() async {
     final prefs = await SharedPreferences.getInstance();

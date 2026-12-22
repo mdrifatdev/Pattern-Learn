@@ -13,6 +13,7 @@ import 'ui/final_exam_page.dart';
 import 'ui/flashcards_page.dart';
 import 'ui/garments_page.dart';
 import 'ui/glossary_page.dart';
+import 'ui/hands_on_page.dart';
 import 'ui/lesson_page.dart';
 import 'ui/library_page.dart';
 import 'ui/projects_page.dart';
@@ -237,6 +238,48 @@ class _HomePageState extends State<HomePage> {
           ],
         ),
         const SizedBox(height: 24),
+        Card(
+          color: Theme.of(context).colorScheme.primaryContainer,
+          child: InkWell(
+            onTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const HandsOnPage(),
+                ),
+              );
+            },
+            child: const Padding(
+              padding: EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  Icon(Icons.draw_outlined, size: 32),
+                  SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'হাতে-কলমে শেখো',
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        SizedBox(height: 4),
+                        Text(
+                          'পড়ে নয়, নিজে করে শেখো — নিজে আঁকো, দেখে শেখো, '
+                          'ভুল ধরো, ধাপ সাজাও, মাপ বদলে দেখো।',
+                        ),
+                      ],
+                    ),
+                  ),
+                  Icon(Icons.chevron_right),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
         ...levels.map(_buildLevelCard),
         Card(
           child: InkWell(

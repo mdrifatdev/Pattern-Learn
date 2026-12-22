@@ -26,11 +26,17 @@ void main() {
     expect(find.text('লেভেল ১ — বেসিক (Basics)'), findsOneWidget);
     expect(find.text('লেভেল ২ — শরীরের মাপ (Body Measurement)'),
         findsOneWidget);
-    expect(find.text('লেভেল ৩ — বেসিক বডিস ব্লক (Basic Bodice Block)'),
-        findsOneWidget);
     // অগ্রগতি: এখনো কোনো লেভেল শেষ হয়নি — নিচে স্ক্রল করার আগেই দেখি,
     // কারণ ListView অনেক নিচে গেলে ওপরের হেডার ট্রি থেকে সরে যায়।
     expect(find.text('0/12 লেভেল সম্পন্ন'), findsOneWidget);
+    // v1.8.0-এ লেভেল কার্ডের আগে "হাতে-কলমে শেখো" কার্ড যোগ হয়েছে,
+    // তাই ৩ নম্বর কার্ডটি প্রথমে ভিউপোর্টের নিচে থাকে — স্ক্রল করে দেখি।
+    await tester.scrollUntilVisible(
+      find.text('লেভেল ৩ — বেসিক বডিস ব্লক (Basic Bodice Block)'),
+      200,
+    );
+    expect(find.text('লেভেল ৩ — বেসিক বডিস ব্লক (Basic Bodice Block)'),
+        findsOneWidget);
     // ৪ নম্বর কার্ডটি প্রথমে ভিউপোর্টের নিচে থাকে — স্ক্রল করে দেখি।
     await tester.scrollUntilVisible(
       find.text('লেভেল ৪ — হাতা ও শার্ট (Sleeve & Shirt)'),
@@ -113,6 +119,11 @@ void main() {
     await tester.pumpWidget(const PatternLearnApp());
     await tester.pumpAndSettle();
 
+    // v1.8.0-এ হাতে-কলমে কার্ডের কারণে লেভেল ৩-এর কার্ড নিচে নেমেছে।
+    await tester.scrollUntilVisible(
+      find.text('লেভেল ৩ — বেসিক বডিস ব্লক (Basic Bodice Block)'),
+      200,
+    );
     await tester.tap(find.text('লেভেল ৩ — বেসিক বডিস ব্লক (Basic Bodice Block)'));
     await tester.pumpAndSettle();
 
