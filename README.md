@@ -514,3 +514,7 @@ Tukatech (TUKAcad/TUKAmark) পণ্য বিবরণ — লেভেল ১
 ১১.৫" → ১২.৫"। হাতার মাপ বুক থেকে আর্মহোলের আনুমানিক
 পরিধি (বুক ৩৮ → ১৮.৪", ক্যাপ ৪.৬", প্রস্থ ১০.২", কাফ ৬.২")
 দিয়ে হিসাব করা — sleeve.dart-এর একই সূত্র।
+
+---
+
+By **Md Rifat** ([@mdrifatdev](https://github.com/mdrifatdev)) — Garment CAD & pattern learner and JavaScript developer from Rangpur, Bangladesh. Portfolio: https://mdrifat.me
